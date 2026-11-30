@@ -118,30 +118,28 @@ body.reel .app{max-width:440px}body.reel .learn{grid-template-columns:1fr}
 .learn>*{min-width:0}
 @media (max-width:860px){.nav{flex-basis:100%;order:3;min-width:0}.learn{grid-template-columns:minmax(0,1fr)}.learn .tabs{flex-direction:row;overflow-x:auto;position:static}.learn .tabs button{flex:none}.tabs button small{display:none}.cards{grid-template-columns:1fr}.app{padding:12px}#gd,#ex{grid-template-columns:1fr}}
 
-.rhook,.rcta{display:none}
-body.reel{background:#05070a;color:#fff}
-body.reel::before{background:#05070a}
-body.reel .app{max-width:none;padding:16px 12px 96px}
+body.reel{background:#0d1117;color:#fff;overflow:hidden}
+body.reel::before{display:none}
+body.reel .top,body.reel aside,body.reel .view:not(#v-learn),body.reel .foot,body.reel .cards{display:none}
+body.reel .app{max-width:none;padding:0}
 body.reel .learn{display:block}
-body.reel .stage{--fh:min(calc(100vh - 124px),1100px);container-type:size;width:min(100%,calc(var(--fh)*9/16));aspect-ratio:9/16;margin:0 auto;padding:0;display:flex;flex-direction:column;justify-content:space-between;gap:2%;overflow:hidden;background:radial-gradient(120% 70% at 50% 0%,#18263d 0%,#0b0e13 62%);border:1px solid #1f2837;border-radius:28px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
-body.reel .stage>*{margin-inline:6%}body.reel .stage>.ctl{margin-inline:0}body.reel .rhook{margin-top:7%}body.reel .rcta{margin-bottom:6%}
-body.reel .rhook{display:block;text-align:center;font-weight:800;font-size:8cqw;line-height:1.1;letter-spacing:-.02em;color:#fff}
-body.reel .rhook b{color:#f2e15c}
-body.reel .rhook small{display:block;font-size:3.2cqw;font-weight:600;color:#8b96a8;margin-top:1.4cqw;letter-spacing:.14em;text-transform:uppercase}
-body.reel .panel{border-radius:3cqw;box-shadow:none}
-body.reel .bar{font-size:2.9cqw;padding:2.4cqw 3cqw}
-body.reel .body{display:block;min-height:0}
-body.reel .code{font-size:3.4cqw;line-height:1.9;border-right:0;border-bottom:1px solid #1c2330;padding:2cqw 0}
-body.reel .ln{padding:0 3cqw;gap:2.4cqw}
-body.reel .vis{height:62cqw}
-body.reel .cap{font-size:3.4cqw;min-height:0;padding:1cqw 3cqw 3cqw}
-body.reel .box h4{font-size:4cqw}body.reel .bc{font-size:3.4cqw;min-height:0;padding:3cqw}
-body.reel .title{font-size:6.4cqw;font-weight:700;margin:0;color:#fff}
-body.reel .dots{display:flex;margin:0}
-body.reel .rcta{display:block;text-align:center;font-size:3.3cqw;line-height:1.5;color:#98a2b3}
-body.reel .rcta b{color:#fff;font-size:3.7cqw}
-body.reel .ctl{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:0;right:0;z-index:30}
+body.reel .stage{position:fixed;inset:0;z-index:15;container-type:size;display:flex;flex-direction:column;background:#0d1117;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+body.reel .panel{flex:1;min-height:0;display:flex;flex-direction:column;border:0;border-radius:0;box-shadow:none}
+body.reel .bar{font-size:2cqmin;padding:1.6cqmin 3cqmin}
+body.reel .bar .pill{font-size:1.5cqmin}
+body.reel .body{flex:1;min-height:0;display:grid;grid-template-columns:38% 62%;grid-template-rows:minmax(0,1fr)}
+body.reel .code{font-size:2.5cqmin;line-height:2;padding:2cqmin 0;border-right:1px solid #1c2330;border-bottom:0;overflow:auto}
+body.reel .ln{padding:0 3cqmin;gap:2cqmin}
+body.reel .vis{height:auto;min-height:0}
+body.reel .cap{font-size:2.6cqmin;min-height:0;padding:1.5cqmin 3cqmin 2.5cqmin;color:#c3ccd9}
+body.reel #bx{align-items:center;padding:3cqmin}body.reel .box{max-width:32cqmin}
+body.reel .box h4{font-size:3cqmin}body.reel .bc{font-size:2.4cqmin;min-height:0;padding:2cqmin}
+body.reel .title{font-size:3.6cqmin;font-weight:700;margin:0;padding:1cqmin 0 .6cqmin;text-align:center;color:#fff}
+body.reel .dots{display:flex;margin:0;padding:0 0 2cqmin}
+body.reel .ctl{position:fixed;bottom:0;left:0;right:0;z-index:30;padding:36px 8px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(5,7,10,.94) 45%);transition:opacity .4s}
 body.reel .ctl .x{display:inline-block}
+body.reel.idle .ctl{opacity:0;pointer-events:none}body.reel.idle{cursor:none}
+@media (orientation:portrait){body.reel .body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}body.reel .code{border-right:0;border-bottom:1px solid #1c2330;font-size:3.6cqmin}body.reel .bar{font-size:3cqmin}body.reel .cap{font-size:3.4cqmin}body.reel .title{font-size:5cqmin}}
 </style>
 </head>
 <body>
@@ -150,7 +148,6 @@ body.reel .ctl .x{display:inline-block}
 <section class="view" id="v-learn"><div class="learn">
 <aside><div class="tabs" id="tabs" role="tablist"></div></aside>
 <div class="stage">
-<div class="rhook" aria-hidden="true">Git, <b>without</b> the fear.<small>GitEase</small></div>
 <div class="panel" id="panel">
  <div class="bar"><span class="dot"></span><span id="file"></span><span class="r"><span id="cmd"></span><span class="pill">Git</span></span></div>
  <div class="body">
@@ -164,7 +161,6 @@ body.reel .ctl .x{display:inline-block}
 </div>
 <div class="title" id="title"></div>
 <div class="dots" id="dots"></div>
-<div class="rcta" aria-hidden="true">All lessons + the cheat sheet<br><b>riddhisc.github.io/GitEase</b></div>
 <div class="ctl">
  <button id="bk" aria-label="Step back">◀ Back</button>
  <button id="pl" class="pri">▶ Play</button>
@@ -172,7 +168,7 @@ body.reel .ctl .x{display:inline-block}
  <button id="rs" class="x">↺ Restart</button>
  <select id="sp" class="x" aria-label="Speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
  <button id="cp" class="x">Copy commands</button>
- <button id="rl">Reel view</button>
+ <button id="rl">Watch full screen</button>
 </div>
 <div class="cards">
  <div class="card"><h3>When would I use this?</h3><p id="when"></p></div>
@@ -326,7 +322,9 @@ $('tabs').onclick=e=>{const b=e.target.closest('button');if(b){view('learn');if(
 addEventListener('hashchange',()=>{view('learn');load(location.hash.slice(1))});
 $('pl').onclick=play;$('fw').onclick=()=>{stop();show(idx+1)};$('bk').onclick=()=>{stop();show(idx-1)};
 $('rs').onclick=()=>{stop();show(0);play()};
-$('rl').onclick=()=>{const r=document.body.classList.toggle('reel');$('rl').textContent=r?'Exit reel view':'Reel view';show(0);if(r){stop();play()}};
+$('rl').onclick=()=>{const r=document.body.classList.toggle('reel');$('rl').textContent=r?'Exit full screen':'Watch full screen';
+ try{if(r&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});else if(!r&&document.fullscreenElement)document.exitFullscreen()}catch(e){}
+ show(0);wake();if(r){stop();play()}else document.body.classList.remove('idle')};
 const copy=async t=>{try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove()}};
 $('cp').onclick=()=>{copy(cur.lines.join('\n'));$('cp').textContent='Copied ✓';setTimeout(()=>$('cp').textContent='Copy commands',1500)};
 const G=[
@@ -458,6 +456,9 @@ $('nav').onclick=e=>{const b=e.target.closest('button');if(b)view(b.dataset.v)};
 $('gf').oninput=()=>{const v=$('gf').value.toLowerCase().trim();document.querySelectorAll('#gd details').forEach(d=>d.hidden=!!v&&!d.textContent.toLowerCase().includes(v))};
 view('learn');
 addEventListener('keydown',e=>{if(e.key=='Escape'&&document.body.classList.contains('reel'))$('rl').click()});
+let idleT;function wake(){const b=document.body;b.classList.remove('idle');clearTimeout(idleT);if(b.classList.contains('reel'))idleT=setTimeout(()=>b.classList.add('idle'),3000)}
+['pointermove','keydown','touchstart','click'].forEach(ev=>addEventListener(ev,wake));
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('reel'))$('rl').click()});
 load(location.hash.slice(1));
 </script>
 </body>
