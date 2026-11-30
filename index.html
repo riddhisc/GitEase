@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GitEase – Git, without the fear</title>
+<style>
+:root{--bg:#f6f7f9;--fg:#14181f;--mut:#5b6472;--card:#fff;--bd:#dde1e7;--ac:#2f6feb;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0e13;--fg:#e8ecf2;--mut:#98a2b3;--card:#141922;--bd:#252c38;--ac:#6ea0ff}}
+:root[data-theme="dark"]{--bg:#0b0e13;--fg:#e8ecf2;--mut:#98a2b3;--card:#141922;--bd:#252c38;--ac:#6ea0ff}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.wrap{max-width:780px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:clamp(28px,6vw,40px);margin:8px 0 4px;letter-spacing:-.02em}
+.sub{color:var(--mut);margin:0 0 16px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:12px}
+.tabs button{flex:none;border:1px solid var(--bd);background:var(--card);color:var(--fg);padding:8px 14px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer}
+.tabs button[aria-current="true"]{background:var(--ac);border-color:var(--ac);color:#fff}
+.panel{background:#0d1117;border:1px solid #232b38;border-radius:14px;overflow:hidden;color:#d6dde8}
+.bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid #1c2330;font:13px ui-monospace,Menlo,Consolas,monospace}
+.dot{width:8px;height:8px;border-radius:50%;background:#4c9aff}
+.bar .r{margin-left:auto;color:#8b96a8;display:flex;gap:8px;align-items:center}
+.pill{background:#4a3417;color:#ffb454;border-radius:999px;padding:1px 9px;font-size:11px}
+.body{display:grid;grid-template-columns:42% 58%;min-height:300px}
+.code{padding:14px 0;border-right:1px solid #1c2330;font:13px/1.9 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto}
+.ln{display:flex;gap:12px;padding:0 14px;white-space:pre}
+.ln b{color:#566174;font-weight:400;width:12px;text-align:right}
+.ln.on{background:#3a3d1f}
+.g{color:#ff7b72;font-style:normal}.nm{color:#79c0ff;font-style:normal}
+.vis{position:relative;display:flex;flex-direction:column}
+svg{width:100%;flex:1;min-height:0}
+.cap{text-align:center;color:#98a2b3;font-size:13px;padding:8px 12px 12px;min-height:44px}
+.el{opacity:0;transition:opacity .4s,transform .5s cubic-bezier(.3,1.3,.5,1)}
+.el.on{opacity:1}.el.on.d,.el.on.dim{opacity:.3}
+.nd circle{fill:#0d1117;stroke:#8b96a8;stroke-width:1.6;transform-box:fill-box;transform-origin:center;transform:scale(.6);transition:transform .45s,fill .3s}
+.nd.on circle{transform:scale(1)}
+.nd.g circle{fill:#1f9d4d;stroke:#4ade80}.nd.s circle{stroke:#f2e15c;stroke-width:3}
+.nd text{fill:#e8ecf2;font:600 12px ui-monospace,monospace;text-anchor:middle}
+.ed{stroke:#8b96a8;stroke-width:1.6}.ed.dash{stroke:#c9d36b;stroke-dasharray:4 3}
+.pl rect{stroke:none}.pl text{font:600 10.5px ui-monospace,monospace;text-anchor:middle}
+.pl.mn rect{fill:#1d3a63}.pl.mn text{fill:#8fc1ff}
+.pl.ft rect{fill:#3b2a5e}.pl.ft text{fill:#cfb3ff}
+.pl.h rect{fill:#4a5a12}.pl.h text{fill:#e3f26b}
+.tx{font:700 13px ui-monospace,monospace;fill:#e8ecf2}
+.tx.tg{font:11px system-ui;fill:#8b96a8;text-anchor:end}.tx.hd{text-anchor:start}
+.tx.red{fill:#ff7b72;font-size:10.5px;text-anchor:middle}.tx.hs{fill:#f2e15c;text-anchor:middle;font-size:11px}
+#bx{display:none;flex:1;gap:12px;padding:16px;justify-content:center;align-items:flex-start}
+.box{flex:1;max-width:170px;text-align:center}
+.box h4{margin:0 0 8px;font:700 15px system-ui;color:#e8ecf2}
+.bc{border:1px solid #2b3445;border-radius:10px;min-height:150px;padding:12px;display:flex;flex-direction:column;gap:8px;justify-content:center;font:14px ui-monospace,monospace;transition:all .4s}
+.bc small{color:#8b96a8}.bc .f{text-align:left;animation:pop .4s}.bc .f i{color:#ffb454;font-style:normal;margin-right:8px}
+.bc .ok{color:#4ade80;font:600 16px system-ui}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}}
+.title{text-align:center;font-size:20px;font-weight:600;margin:14px 0 10px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+.ctl button,.ctl select,.btn{border:1px solid var(--bd);background:var(--card);color:var(--fg);padding:8px 14px;border-radius:10px;font:inherit;font-size:14px;cursor:pointer}
+.ctl .pri{background:var(--ac);border-color:var(--ac);color:#fff}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px}
+.card h3{margin:0 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.card p{margin:0}
+h2{font-size:20px;margin:28px 0 10px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--bd);border-radius:12px;overflow:hidden;font-size:14px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--bd);vertical-align:top}
+code{font:13px ui-monospace,Menlo,Consolas,monospace}
+.bd{font-size:12px;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.Safe{background:#d9f5e3;color:#116b35}.Rew{background:#fff0cc;color:#8a5a00}.Des{background:#fde0de;color:#a31d14}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .Safe{background:#12351f;color:#7ee2a0}:root:not([data-theme="light"]) .Rew{background:#3a2d0b;color:#ffcf6b}:root:not([data-theme="light"]) .Des{background:#3d1613;color:#ff9a92}}
+details{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 14px;margin-top:12px}
+dt{font-weight:600;margin-top:8px}dd{margin:0;color:var(--mut)}
+.scroll{overflow-x:auto}
+dt.w{color:#e5534b}
+.ask{display:flex;gap:8px}.ask input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--fg);font:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.chips button{border:1px solid var(--bd);background:var(--card);color:var(--fg);padding:5px 11px;border-radius:999px;font:inherit;font-size:13px;cursor:pointer}
+#ans{margin-top:10px}#ans .bd{display:inline-block;margin:2px 0 6px}[hidden]{display:none!important}summary{cursor:pointer;padding:2px 0}
+pre{background:#0d1117;color:#d6dde8;padding:12px 14px;border-radius:10px;overflow-x:auto;margin:8px 0;font:13px/1.7 ui-monospace,Menlo,Consolas,monospace}details p{margin:8px 0 0}
+.foot{color:var(--mut);font-size:13px;margin-top:24px}
+body.reel .hdr,body.reel .tabs,body.reel .ctl .x,body.reel .cards,body.reel .cheat,body.reel .foot{display:none}
+body.reel .wrap{max-width:420px}
+body.reel .body{grid-template-columns:1fr;grid-template-rows:auto 280px}
+@media (max-width:560px){.body{grid-template-columns:1fr}.code{border-right:0;border-bottom:1px solid #1c2330}.vis{height:320px}.cards{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.el,.nd circle,.bc,.bc .f{transition:none;animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="hdr"><h1>Git, without the fear.</h1><p class="sub">See every command happen. Pick a lesson, press play – or use Space and the arrow keys.</p></div>
+<div class="cheat finder"><h2>Which command do I need?</h2>
+<p class="sub">Describe your problem in your own words, or tap an example.</p>
+<div class="ask"><input id="q" maxlength="500" placeholder="e.g. I committed to the wrong branch" aria-label="Describe your Git problem"><button class="btn" id="go">Find command</button></div>
+<div class="chips" id="chips"></div>
+<div class="card" id="ans" hidden aria-live="polite"></div>
+</div>
+<div class="tabs" id="tabs" role="tablist"></div>
+<div class="panel" id="panel">
+ <div class="bar"><span class="dot"></span><span id="file"></span><span class="r"><span id="cmd"></span><span class="pill">Git</span></span></div>
+ <div class="body">
+  <div class="code" id="code"></div>
+  <div class="vis">
+   <svg id="svg" viewBox="0 0 300 300" role="img" aria-label="Animated diagram of the repository"><g id="lay"></g></svg>
+   <div id="bx"></div>
+   <div class="cap" id="cap" aria-live="polite"></div>
+  </div>
+ </div>
+</div>
+<div class="title" id="title"></div>
+<div class="ctl">
+ <button id="bk" aria-label="Step back">◀ Back</button>
+ <button id="pl" class="pri">▶ Play</button>
+ <button id="fw" aria-label="Step forward">Next ▶</button>
+ <button id="rs" class="x">↺ Restart</button>
+ <select id="sp" class="x" aria-label="Speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+ <button id="cp" class="x">Copy commands</button>
+ <button id="rl">Reel view</button>
+</div>
+<div class="cards">
+ <div class="card"><h3>When would I use this?</h3><p id="when"></p></div>
+ <div class="card"><h3>Common mistake</h3><p id="mist"></p></div>
+</div>
+<div class="cheat">
+<h2>Every command, with a real example</h2><p class="sub">Example project: a small shop website. For each command you get what it does there, what happens if you skip it, what happens if you get it wrong, and how to fix it. The section for the lesson you are on opens by itself.</p><div id="gd"></div>
+<h2>Cheat sheet</h2>
+<div class="scroll"><table id="tb"><thead><tr><th>Command</th><th>In plain English</th><th>Safety</th></tr></thead><tbody></tbody></table></div>
+<p><button class="btn" id="md">Copy as Markdown</button> <button class="btn" onclick="window.print()">Print / PDF</button></p>
+<details><summary>Glossary</summary><dl>
+<dt>commit</dt><dd>A save point in your project, like a checkpoint in a game.</dd>
+<dt>branch</dt><dd>A movable label on a commit – a parallel timeline you can work on safely.</dd>
+<dt>HEAD</dt><dd>A “you are here” marker showing which commit or branch you are on.</dd>
+<dt>merge</dt><dd>Join two timelines together with a new commit. History stays truthful.</dd>
+<dt>rebase</dt><dd>Copy your commits on top of another branch to get one straight line. Never do it on shared branches.</dd>
+<dt>stash</dt><dd>A stack of sticky notes for unsaved work: tuck it away now, bring it back later.</dd>
+<dt>reflog</dt><dd>Git’s diary of everywhere HEAD has been. It can rescue “lost” commits.</dd>
+</dl></details>
+<h2>Worked examples</h2><p class="sub">Five situations from the shop website project. Each one shows the commands in order, what you will see, and what happens if it goes wrong.</p><div id="ex"></div>
+</div>
+<p class="foot">GitEase is a prototype. Everything here is simulated in your browser; no real Git runs. Diagrams are simplified, and the sandbox terminal, rescue wizard and quizzes are the next phases.</p>
+</div>
+<script>
+const N=(p,id,x,y,c)=>({t:'n',k:'n'+p+id,id,x,y,c:c||''});
+const E=(p,a,b,d)=>({t:'e',k:'e'+p+a+b,a:'n'+p+a,b:'n'+p+b,d});
+const P=(p,key,txt,c,x,y)=>({t:'p',k:'p'+p+key,txt,c,x,y});
+const X=(k,txt,x,y,c)=>({t:'x',k:'x'+k,txt,x,y,c});
+const TIP=(p,name,c,x,y,head,up)=>{const yy=up?y-30:y+24,r=[P(p,name,name,c,x-22,yy)];if(head)r.push(P(p,'H','HEAD','h',x+24,yy));return r};
+const fk=(p,o,cc)=>{const m=o+104,f=o+52;return[N(p,'A',30,m),N(p,'B',80,m),N(p,'D',130,m),N(p,'C',130,f,cc),N(p,'E',180,f,cc),E(p,'A','B'),E(p,'B','D'),E(p,'B','C'),E(p,'C','E')]};
+// branching
+const bA=[N('','A',60,170),N('','B',120,170),E('','A','B')];
+const br=[
+{l:-1,c:'HEAD is on main, at commit B',s:[...bA,...TIP('','main','mn',120,170,1,0)]},
+{l:0,c:'feature is a new branch at B, and HEAD moves onto it',s:[...bA,...TIP('','main','mn',120,170,0,0),...TIP('','feature','ft',120,170,1,1)]},
+{l:2,c:'git add . stages your changes, ready to be saved',s:[...bA,...TIP('','main','mn',120,170,0,0),...TIP('','feature','ft',120,170,1,1)]},
+{l:3,c:'the next commit lands on feature',s:[...bA,N('','C',180,115,'g'),E('','B','C'),...TIP('','main','mn',120,170,0,0),...TIP('','feature','ft',180,115,1,1)]},
+{l:3,c:'main and feature split after B',s:[...bA,N('','C',180,115),E('','B','C'),...TIP('','main','mn',120,170,0,0),...TIP('','feature','ft',180,115,1,1)]}];
+// merge vs rebase
+const mt=s=>{const m=104,f=52;return[X('mh','merge',10,16,'hd'),X('mt','keeps both lines',290,16,'tg'),...fk('m',0),...(s?[N('m','M',190,m,'g'),E('m','D','M'),E('m','E','M'),...TIP('m','main','mn',190,m,1,0)]:TIP('m','main','mn',130,m,1,0)),...TIP('m','feature','ft',180,f,0,1)]};
+const rb=s=>{const m=254,f=202,h=[X('rh','rebase',10,166,'hd'),X('rt','one straight line',290,166,'tg')];
+if(s==2)return[...h,...fk('r',150,'d'),N('r',"C'",180,m,'g'),N('r',"E'",230,m,'g'),E('r','D',"C'"),E('r',"C'","E'"),...TIP('r','main','mn',130,m,0,0),...TIP('r','feature','ft',230,m,1,1)];
+return[...h,...fk('r',150),...TIP('r','main','mn',130,m,s==0,0),...TIP('r','feature','ft',180,f,s==1,1)]};
+const mr=[
+{l:-1,c:'main and feature split after B',s:[...mt(0),...rb(0)]},
+{l:0,c:'we start on main',s:[...mt(0),...rb(0)]},
+{l:1,c:'merge: a new commit M joins both lines',s:[...mt(1),...rb(0)]},
+{l:3,c:'switch to feature so we can rebase it',s:[...mt(1),...rb(1)]},
+{l:4,c:'rebase: C and E are copied onto D, one straight line',s:[...mt(1),...rb(2)]}];
+// stash
+const stash=[
+{l:-1,c:'2 changed files, not committed yet',b:[['app.py','style.css'],[]]},
+{l:0,c:'2 changed files, not committed yet',b:[['app.py','style.css'],[]]},
+{l:1,c:'your changes are tucked away on the stash',b:[[],['app.py','style.css']]},
+{l:2,c:'clean tree: free to switch branches',b:[[],['app.py','style.css']]},
+{l:3,c:'pop brings your changes back and empties the stash',b:[['app.py','style.css'],[]]}];
+// reset vs revert
+const b3=(p,o,cc)=>{const m=o+104;return[N(p,'A',30,m),N(p,'B',80,m),N(p,'C',130,m,cc),E(p,'A','B'),E(p,'B','C')]};
+const rs=s=>[X('rh','reset',10,16,'hd'),X('rt',s?'history: A B':'history: A B C',290,16,'tg'),...b3('r',0,s?'d':''),...(s?[X('dr','dropped',130,80,'red'),...TIP('r','main','mn',80,104,1,0)]:TIP('r','main','mn',130,104,1,0))];
+const rv=s=>[X('vh','revert',10,166,'hd'),X('vt',s?'history: A B C N':'history: A B C',290,166,'tg'),...b3('v',150),...(s?[N('v','N',180,254,'g'),E('v','C','N'),...TIP('v','main','mn',180,254,1,0)]:TIP('v','main','mn',130,254,1,0))];
+const rr=[
+{l:-1,c:'C was a mistake: undo it',s:[...rs(0),...rv(0)]},
+{l:0,c:'reset moves main back, so C is dropped',s:[...rs(1),...rv(0)]},
+{l:2,c:'revert adds a new commit N that undoes C',s:[...rs(1),...rv(1)]}];
+// cherry-pick
+const cb=(o)=>fk('',o);
+const cp=(st)=>{const m=144,f=92,a=[...cb(40)];
+if(st>=1)a[3]=N('','C',130,f,st==1?'s':st>=2?'s':'');
+const r=[...a];
+if(st>=1)r.push(X('h','fdbe99e',100,f-26,'hs'));
+if(st==3)r.push(N('',"C'",180,m,'g'),E('','D',"C'"),E('',"C","C'",1));
+r.push(...TIP('','main','mn',st==3?180:130,m,st>=1,0),...TIP('','feature','ft',180,f,st<1,1));return r};
+const ch=[
+{l:-1,c:'you want C on main, not all of feature',s:cp(0)},
+{l:0,c:'switch to main, where we want the copy',s:cp(1)},
+{l:1,c:'find the commit you want: C is fdbe99e',s:cp(2)},
+{l:2,c:"C’ is a copy of C, made on main.",s:cp(3)}];
+const L=[
+{id:'branching',n:1,file:'branching.sh',cmd:'git switch -c',title:'Branching',lines:['git switch -c feature','','git add .','git commit -m "add login"'],steps:br,
+ when:'Before you start any new piece of work, so main stays safe and working.',mist:'Committing on main by accident. Check which branch you are on with git branch first.'},
+{id:'merge-vs-rebase',n:2,file:'merge_rebase.sh',cmd:'merge / rebase',title:'Merge vs Rebase',lines:['git switch main','git merge feature','','git switch feature','git rebase main'],steps:mr,
+ when:'Merge to combine finished work honestly. Rebase to tidy your own branch before sharing it.',mist:'Rebasing a branch other people use. It rewrites commits, so never rebase shared branches.'},
+{id:'stash',n:3,file:'stash.sh',cmd:'git stash',title:'Stash',lines:['git status --short','git stash','git status --short','git stash pop'],steps:stash,
+ when:'You have unsaved work but need to switch branches right now.',mist:'Forgetting the stash exists. Run git stash list now and then to check.'},
+{id:'reset-vs-revert',n:4,file:'reset_revert.sh',cmd:'reset / revert',title:'Reset vs Revert',lines:['git reset --hard HEAD~1','','git revert HEAD'],steps:rr,
+ when:'Reset to pretend a local commit never happened. Revert to undo a commit you already pushed.',mist:'Using reset --hard on shared history, or expecting it to be gone for ever. git reflog can usually bring it back.'},
+{id:'cherry-pick',n:5,file:'cherry_pick.sh',cmd:'git cherry-pick',title:'Cherry-pick',lines:['git switch main','git log --oneline feature','git cherry-pick fdbe99e'],steps:ch,
+ when:'You need one commit from another branch, not the whole branch.',mist:'Picking the same commit twice. Merging later can then show confusing duplicates.'}];
+const CS=[['git switch -c <name>','Create a branch and move to it','Safe'],['git merge <branch>','Bring another branch into this one','Safe'],['git rebase <branch>','Replay your commits on top of another branch','Rewrites history'],['git stash / git stash pop','Tuck away / bring back unsaved work','Safe'],['git reset --hard HEAD~1','Throw away the last commit and its changes','Destructive'],['git revert HEAD','Undo the last commit with a new commit','Safe'],['git cherry-pick <hash>','Copy one commit onto this branch','Safe'],['git reflog','See where HEAD has been, to recover lost commits','Safe']];
+const $=i=>document.getElementById(i),lay=$('lay'),els={};let cur,idx=0,timer=null,playing=false;
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const hl=s=>s?esc(s).replace(/^git/,'<i class="g">git</i>').replace(/(HEAD~)(\d)/,'$1<i class="nm">$2</i>'):' ';
+const NS='http://www.w3.org/2000/svg',mk=(n)=>document.createElementNS(NS,n);
+function build(it){const g=mk(it.t=='e'?'line':it.t=='x'?'text':'g');
+ if(it.t=='n'){g.append(mk('circle'),mk('text'));g.firstChild.setAttribute('r',13);g.lastChild.setAttribute('y',4);g.lastChild.textContent=it.id.replace("'",'’')}
+ if(it.t=='p'){g.append(mk('rect'),mk('text'));g.lastChild.setAttribute('y',4)}
+ return g}
+function upd(el,it,nodes,on){let c='el '+it.t+' ';
+ if(it.t=='n'){c+='nd '+it.c;el.style.transform=`translate(${it.x}px,${it.y}px)`}
+ else if(it.t=='p'){const w=Math.max(30,it.txt.length*6.6+14),[r,t]=el.children;r.setAttribute('x',-w/2);r.setAttribute('y',-8);r.setAttribute('width',w);r.setAttribute('height',16);r.setAttribute('rx',8);t.textContent=it.txt;c+='pl '+it.c;el.style.transform=`translate(${it.x}px,${it.y}px)`}
+ else if(it.t=='x'){c+='tx '+it.c;el.textContent=it.txt;el.style.transform=`translate(${it.x}px,${it.y}px)`}
+ else{const a=nodes[it.a],b=nodes[it.b];c+='ed'+(it.d?' dash':'');if(a&&b){if(/\bd\b/.test(a.c+' '+b.c))c+=' dim';el.setAttribute('x1',a.x);el.setAttribute('y1',a.y);el.setAttribute('x2',b.x);el.setAttribute('y2',b.y)}else on=false}
+ el.setAttribute('class',c+(on?' on':''))}
+function draw(items){const nodes={},seen={};items.forEach(i=>{if(i.t=='n')nodes[i.k]=i});
+ items.forEach(it=>{let el=els[it.k];if(!el){el=els[it.k]=build(it);upd(el,it,nodes,false);lay.appendChild(el);el.getBoundingClientRect()}upd(el,it,nodes,true);seen[it.k]=1});
+ for(const k in els)if(!seen[k])els[k].classList.remove('on')}
+function boxes(b){const f=a=>a.length?a.map(x=>`<div class="f"><i>M</i>${x}</div>`).join(''):'';
+ $('bx').innerHTML=`<div class="box"><h4>working tree</h4><div class="bc">${b[0].length?f(b[0]):'<span class="ok">clean</span>'}</div></div><div class="box"><h4>stash</h4><div class="bc">${b[1].length?'<small>stash@{0}</small>'+f(b[1]):'<small>empty</small>'}</div></div>`}
+function show(i){idx=Math.max(0,Math.min(cur.steps.length-1,i));const s=cur.steps[idx];
+ document.querySelectorAll('.ln').forEach((e,j)=>e.classList.toggle('on',j==s.l));
+ $('cap').textContent=s.c;
+ if(s.b){$('svg').style.display='none';$('bx').style.display='flex';boxes(s.b)}else{$('svg').style.display='';$('bx').style.display='none';draw(s.s)}}
+function stop(){clearTimeout(timer);playing=false;$('pl').textContent='▶ Play'}
+function tick(){if(!playing)return;if(idx>=cur.steps.length-1){stop();return}
+ timer=setTimeout(()=>{show(idx+1);tick()},1700/+$('sp').value)}
+function play(){if(playing){stop();return}if(idx>=cur.steps.length-1)show(0);playing=true;$('pl').textContent='⏸ Pause';tick()}
+function load(id){stop();cur=L.find(l=>l.id==id)||L[0];lay.textContent='';for(const k in els)delete els[k];
+ $('file').textContent=cur.file;$('cmd').textContent=cur.cmd;$('title').textContent=cur.n+'. '+cur.title;
+ $('code').innerHTML=cur.lines.map((s,i)=>`<div class="ln"><b>${i+1}</b><span>${hl(s)}</span></div>`).join('');
+ $('when').textContent=cur.when;$('mist').textContent=cur.mist;
+ document.querySelectorAll('#gd details').forEach(d=>d.open=d.dataset.l==cur.id);
+ document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.id==cur.id));
+ show(0);if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setTimeout(()=>{if(!playing&&idx==0)play()},500)}
+$('tabs').innerHTML=L.map(l=>`<button data-id="${l.id}" role="tab">${l.n}. ${l.title}</button>`).join('');
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){location.hash=b.dataset.id}};
+addEventListener('hashchange',()=>load(location.hash.slice(1)));
+$('pl').onclick=play;$('fw').onclick=()=>{stop();show(idx+1)};$('bk').onclick=()=>{stop();show(idx-1)};
+$('rs').onclick=()=>{stop();show(0);play()};
+$('rl').onclick=()=>{const r=document.body.classList.toggle('reel');$('rl').textContent=r?'Exit reel view':'Reel view';show(0);if(r){stop();play()}};
+const copy=async t=>{try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove()}};
+$('cp').onclick=()=>{copy(cur.lines.join('\n'));$('cp').textContent='Copied ✓';setTimeout(()=>$('cp').textContent='Copy commands',1500)};
+const G=[
+['stash','git status','You edited cart.js and style.css. git status lists both as modified.','You commit or switch branches blind, and may leave a file out or include one you did not mean to.','It only reads, so nothing breaks. The usual trap is thinking “not staged” means saved. Unstaged changes are NOT in your next commit.','Read it top to bottom: staged, not staged, untracked.'],
+['branching','git switch -c login-page','You start the login page for the shop. This new branch keeps main working while you build.','You build login straight on main, and a half-finished page lands in the version everyone deploys.','Running it from the wrong branch starts your branch from that branch’s commits, so it carries unrelated work. A typo gives a branch name nobody expects.','Run git branch first. Rename with git branch -m new-name. Move a misplaced commit with cherry-pick.'],
+['branching','git add .','You finish the cart. git add . stages cart.js and style.css for the next save point.','git commit saves nothing and says “nothing added to commit”, or saves only what was staged earlier.','add . also stages stray files such as .env passwords or notes.txt. They get committed, and if pushed, they leak.','git restore --staged <file> unstages it. Put secrets in .gitignore. If a secret was already pushed, change the secret.'],
+['branching','git commit -m "add login page"','You make a save point for the finished login page that you can always return to.','Your work exists only as loose edits. One bad reset or checkout can wipe it, and there is nothing to go back to.','A message like “stuff” makes history useless. Committing on the wrong branch puts the work where you did not intend.','Fix the message with git commit --amend, but only before pushing. Wrong branch: cherry-pick the commit to the right branch, then reset the wrong one.'],
+['merge-vs-rebase','git merge login-page','Login is done. From main, this brings it in with a merge commit, so the live site gets the feature.','The finished work stays on its own branch and never reaches the live site.','Merging from the wrong branch puts the wrong work into it. Overlapping edits leave conflict markers (<<<<<<<) inside files.','git merge --abort goes back to before the merge. For conflicts: edit the file, keep the right lines, git add it, then git commit.'],
+['merge-vs-rebase','git rebase main','Your login-page branch is behind main. This replays your commits on top of the newest main for a straight history.','The branch stays behind. That is fine for a while, but the later merge is noisier and you miss fixes made on main.','Rebasing a branch teammates use rewrites commits. Their copies no longer match, which causes duplicates and painful force-push fights.','git rebase --abort stops it mid-way. After a bad rebase, find the old tip in git reflog and git reset --hard to it. Never rebase shared branches.'],
+['stash','git stash','You are halfway through cart.js when the boss needs a hotfix on main. This tucks your edits away so you can switch.','git switch refuses with “local changes would be overwritten”. If you force it, your edits can be lost.','Brand-new untracked files are NOT stashed by default, so they stay behind. Forgotten stashes hide your work for weeks.','git stash -u includes new files. git stash list shows what is waiting.'],
+['stash','git stash pop','The hotfix is live. Back on your branch, this restores your cart.js edits and empties the stash.','Your edits sit on the stash for ever and you redo the work from scratch.','Popping onto a changed or different branch can cause conflicts. If there is a conflict Git keeps the stash, so nothing is lost.','Resolve the conflicts, then git stash drop. Use git stash apply to keep a copy while you test.'],
+['reset-vs-revert','git reset --hard HEAD~1','You committed a broken checkout locally and have not pushed. This removes that commit and its changes.','The broken commit stays, and gets pushed along with everything after it.','--hard also deletes uncommitted edits. On a pushed branch it rewrites shared history and breaks teammates.','Lost commits: git reflog, copy the hash, git reset --hard <hash>. Uncommitted edits cannot be recovered. Use --soft to keep your changes.'],
+['reset-vs-revert','git revert HEAD','The broken checkout is already live. This adds a new commit that undoes it, so teammates are safe.','The bug stays live, or someone resets and force-pushes, which causes trouble for everyone.','Reverting a merge commit needs -m 1. Reverting the wrong commit removes good work.','Undo a bad revert with git revert <revert-hash>. git revert --abort stops it during a conflict.'],
+['reset-vs-revert','git reflog','After a bad reset, this lists every place HEAD has been, with hashes.','You think the commits are gone for ever and redo hours of work.','It only reads, so nothing breaks. But it is local and old entries expire after roughly 90 days, so do not wait.','Copy the hash from before the mistake, then git reset --hard <hash> or git branch rescue <hash>.'],
+['cherry-pick','git cherry-pick fdbe99e','A bug fix sits on the login-page branch, but main needs only that one commit. This copies it over.','You wait for the whole branch, or copy and paste the code by hand and lose the history.','A wrong hash copies the wrong change. A commit that depends on earlier ones causes conflicts. Picking twice makes duplicates.','git cherry-pick --abort stops it. If it already landed locally, git reset --hard HEAD~1 removes it.'],
+['basics','git init','You start the shop website in an empty folder. This turns the folder into a repository that tracks changes.','Other Git commands fail with “not a git repository”, and nothing is tracked.','Running it in the wrong folder, such as your whole home folder, makes everything inside it part of one repo. Running it inside an existing repo creates a nested one that confuses Git.','Delete the hidden .git folder in the wrong place, only where you just ran init because it holds that folder’s history, then run git init in the right folder.'],
+['basics','git clone <url>','You join the shop project. This downloads the whole project with its full history and links it to the shared copy.','You download a zip instead, so you get no history and no link for pushing your work back.','A wrong URL gives “repository not found”. Cloning into a folder that is already a repo makes a mess of nested repos.','Check the URL and your access rights. Clone into a fresh, empty folder.'],
+['basics','git diff','Before committing, this shows exactly which lines changed in cart.js.','You commit without knowing what is inside, and leftover debug code ships.','It only reads. But it shows unstaged changes only, so after git add the output is empty and can mislead you.','Use git diff --staged to see what you have staged.'],
+['basics','git restore cart.js','You broke cart.js and want the last saved version back.','You undo your edits by hand, or keep working on a broken file.','It throws away your uncommitted edits in that file and they cannot be recovered. A wrong file name restores the wrong file.','Run git diff first to check. If unsure, git stash instead, because that keeps a copy.'],
+['basics','git pull','A teammate pushed a pricing fix. This brings it into your copy.','Your copy falls behind, your push gets rejected, and you build on old code.','Pulling with uncommitted edits can fail or conflict. Pulling on the wrong branch merges that branch into your work.','Commit or stash first. For conflicts, fix the files then commit, or git merge --abort to back out.'],
+['basics','git push','The login page is committed. This sends it to the shared repo so the team sees it.','Your work exists only on your computer. A lost laptop loses it, and teammates cannot see it.','It is rejected (“non-fast-forward”) when the remote has newer commits. Pushing the wrong branch or a secret puts it in the shared repo. Force-pushing overwrites other people’s work.','git pull first, then push again. Never force-push a shared branch. If a secret was pushed, change the secret.'],
+['basics','git log --oneline','You list the latest commits of the shop project, one line each, with their hashes.','You cannot find the hash you need for revert or cherry-pick.','It only reads. Without a branch name it shows the current branch only, so a commit on another branch looks missing.','Use git log --oneline --all, or name the branch: git log --oneline feature.']];
+$('gd').innerHTML=G.map(g=>`<details data-l="${g[0]}"><summary><code>${esc(g[1])}</code></summary><dl><dt>Example in a project</dt><dd>${esc(g[2])}</dd><dt>If you skip it</dt><dd>${esc(g[3])}</dd><dt class="w">If you do it wrong</dt><dd>${esc(g[4])}</dd><dt>How to fix it</dt><dd>${esc(g[5])}</dd></dl></details>`).join('');
+const EX=[
+['1. Start a project and share it','You have an empty shop folder and want it on a shared server so the team can see it.',['git init','git add .','git commit -m "first version"','git remote add origin <url>','git push -u origin main'],'Each command prints a short line. The push ends with a branch name and “branch main set up to track origin/main”.','Pushing before you commit gives “src refspec main does not match any”, because there is nothing to send. A wrong URL gives “repository not found”. Fix: commit first, and fix the URL with git remote set-url origin <url>.'],
+['2. Build a feature safely','You build the login page without risking the working site.',['git switch -c login-page','# edit files','git add .','git commit -m "add login page"','git switch main','git merge login-page'],'After the merge Git lists the changed files. git log --oneline shows your commit on main.','If you forgot the first line, your commit is on main. Fix: git switch -c login-page (the commit comes along), then git switch main and git reset --hard HEAD~1. If the merge shows conflict markers, edit the file, git add it, git commit, or run git merge --abort.'],
+['3. A hotfix while you are mid-work','You are halfway through cart.js when the boss reports a wrong price on the live site.',['git stash -u','git switch main','# fix the price','git commit -am "fix price bug"','git push','git switch login-page','git stash pop'],'git stash -u says it saved your working directory. After the pop, cart.js is back as you left it.','Without stash, git switch refuses to move. Without -u, new files are left behind. If the pop conflicts, Git keeps the stash, so fix the files and then git stash drop.'],
+['4. Undo a mistake, three cases','You committed a broken checkout page.',['# not pushed, keep my edits','git reset --soft HEAD~1','# not pushed, throw it away','git reset --hard HEAD~1','# already pushed','git revert <hash>'],'Soft reset leaves your edits staged. Hard reset makes the files match the older commit. Revert creates a new commit that undoes the old one.','Using reset --hard on a pushed branch breaks teammates. If you hard reset by mistake, run git reflog, copy the hash from before, then git reset --hard <hash>. Uncommitted edits cannot be recovered.'],
+['5. Pull before you push','A teammate pushed while you worked, and your push was rejected.',['git pull','# fix conflicts if any','git add .','git commit','git push'],'git pull lists the files that changed. After the push, you see the new commit range.','Pulling with uncommitted edits can fail. Fix: commit or stash first. Never force-push to get around the rejection, because that overwrites your teammate’s work.']];
+$('ex').innerHTML=EX.map(e=>`<details><summary>${e[0]}</summary><p>${esc(e[1])}</p><pre><code>${esc(e[2].join('\n'))}</code></pre><dl><dt>What you will see</dt><dd>${esc(e[3])}</dd><dt class="w">If it goes wrong</dt><dd>${esc(e[4])}</dd></dl></details>`).join('');
+const IN=[
+[['wrong branch','wrong place','committed to main','by mistake on main'],'git switch -c correct-branch\ngit switch main\ngit reset --hard HEAD~1','Your commit moves to a new branch, then main goes back one commit.','Rewrites history','Run git status and git log first. Do not reset after pushing.'],
+[['undo last commit','undo commit','uncommit','keep my changes','keep changes'],'git reset --soft HEAD~1','Removes the last commit but keeps your edits staged, ready to commit again.','Rewrites history','Never do this after pushing. Use git revert instead.'],
+[['throw away','discard','delete last commit','remove last commit','get rid of'],'git reset --hard HEAD~1','Removes the last commit AND its changes.','Destructive','Uncommitted edits are gone for ever. Committed work can come back through git reflog.'],
+[['pushed','is live','shared branch'],'git revert <hash>','Adds a new commit that undoes the bad one, so teammates are safe.','Safe','Reverting a merge commit needs -m 1. Do not reset and force-push a shared branch.'],
+[['lost','recover','got deleted','gone after','get back','reflog'],'git reflog\ngit reset --hard <hash>','Reflog lists where HEAD has been, so you can jump back to before the mistake.','Rewrites history','Uncommitted edits cannot be recovered. Old reflog entries expire after about 90 days.'],
+[['old version','my old file','file back','undo file','discard changes','restore file','changed a file'],'git restore <file>','Brings the file back to how it was at your last commit.','Destructive','Your uncommitted edits in that file are lost. Check git diff first.'],
+[['staged by mistake','unstage','undo add','added the wrong'],'git restore --staged <file>','Removes the file from the next commit but keeps your edits.','Safe','Nothing is lost. The file stays changed in your folder.'],
+[['switch branch','unsaved','uncommitted','local changes would be overwritten','hotfix','mid-work'],'git stash -u\ngit switch <branch>\n# later\ngit stash pop','Tucks your unsaved work away so you can switch, then brings it back.','Safe','Forgotten stashes hide your work. Check git stash list.'],
+[['commit message','typo in commit','wrong message','rename commit','amend'],'git commit --amend -m "better message"','Replaces the message of your last commit.','Rewrites history','Do not amend a commit you already pushed.'],
+[['conflict','panic','abort the merge','stuck in a merge','stuck in merge'],'git merge --abort','Cancels the merge and takes you back to before it started.','Safe','Use git rebase --abort if you were rebasing.'],
+[['one commit','copy a commit','copy commit','cherry','only that commit','just that commit'],'git cherry-pick <hash>','Copies one commit onto your current branch.','Safe','A wrong hash copies the wrong change. git cherry-pick --abort stops it.'],
+[['new branch','start a feature','create a branch','create branch'],'git switch -c <name>','Creates a branch and moves you onto it.','Safe','Run git branch first so you know where you start from.'],
+[['combine','bring in','merge','join branches'],'git merge <branch>','Brings another branch into the one you are on.','Safe','Conflicts leave markers in files. git merge --abort backs out.'],
+[['straight history','linear','tidy','rebase'],'git rebase main','Replays your commits on top of main for one straight line.','Rewrites history','Never rebase a branch other people use.'],
+[['what changed','see changes','difference','diff','what did i change'],'git diff','Shows exactly which lines you changed.','Safe','After git add, use git diff --staged.'],
+[['push','upload','share my','send my code'],'git push','Sends your commits to the shared repo.','Safe','Rejected? Run git pull first. Never force-push a shared branch.'],
+[['pull','latest','update my','download the changes','teammate'],'git pull','Brings new commits from the shared repo into your copy.','Safe','Commit or stash your edits first.'],
+[['start a project','new project','new repo','init','start tracking'],'git init','Turns the current folder into a Git repository.','Safe','Run it only in the project folder, not your home folder.'],
+[['history','hash','list commits','what commits','log'],'git log --oneline','Lists recent commits, one per line, with their hashes.','Safe','Add --all to see other branches.'],
+[['deleted a branch','deleted branch','branch is gone','delete branch by'],'git reflog\ngit branch <name> <hash>','Find the branch’s last commit in the reflog, then make the branch again at that hash.','Safe','Do it soon, because old entries expire.'],
+[['go back to','look at an old','how it looked','detached'],'git switch --detach <hash>','Lets you look at an old commit without changing any branch. Return with git switch main.','Safe','Commits made here are easy to lose. Make a branch first if you want to keep them.']];
+const RK={'Safe':'Safe','Rewrites history':'Rew','Destructive':'Des'};
+const K=x=>x.split('|'),S='Safe',R='Rewrites history',D='Destructive';
+IN.push(
+[K('old repo|repo back|old version|go back|earlier version|old state|look old commit|checkout old commit|detach!'),'git log --oneline\ngit switch --detach <hash>\n# to return: git switch main','Pick the old commit from the list and look at it without changing any branch. Come back with git switch main.',S,'Commits made while detached are easy to lose. Run git switch -c <name> to keep them.'],
+[K('delete repo|lost repo|recover repo|repo delete|repo back|get repo back'),'git clone <url>','If you pushed it, clone it again. On GitHub a deleted repository can be restored for a limited time (Settings).',S,'If it was never pushed and the folder is gone, Git cannot bring it back. Check the Recycle Bin or Trash.'],
+[K('old back|back last commit|undo everything|discard all|reset everything|throw away change|back like before'),'git restore .\ngit clean -n   # preview new files, then git clean -fd','Puts every tracked file back to your last commit and removes new untracked files.',D,'Uncommitted work is gone for ever. Use git stash -u instead if you want a copy.'],
+[K('delete branch|branch delete|delete remote branch|delete local branch'),'git branch -d <name>\ngit push origin --delete <name>','The first line deletes it on your computer, the second on the shared repo.',D,'Deleting on the shared repo removes it for everyone. -d refuses if the branch is unmerged.'],
+[K('rename branch|branch name'),'git branch -m <new-name>\ngit push origin -u <new-name>\ngit push origin --delete <old-name>','Renames your local branch, then publishes the new name and removes the old one.',R,'Tell teammates, because their copy of the old name will break.'],
+[K('untrack file|stop track|delete file keep|keep file local|remove file git'),'git rm --cached <file>\ngit commit -m "stop tracking file"','Stops Git tracking the file but keeps it on your disk.',S,'Without --cached the file is deleted from your folder too.'],
+[K('ignore!|ignore not work'),'git rm -r --cached .\ngit add .\ngit commit -m "apply gitignore"','Files already tracked ignore .gitignore. This makes Git forget them so the rules apply.',S,'Check git status after, so you do not commit files you meant to ignore.'],
+[K('clean!|delete untracked|new file delete|remove new file'),'git clean -n\ngit clean -fd','The first line previews what would be deleted. The second deletes new, untracked files and folders.',D,'Deleted untracked files cannot be recovered. Always preview with -n first.'],
+[K('undo merge|undo pull|merge undo|pull wrong|cancel merge'),'git reset --hard ORIG_HEAD','Right after a merge or pull, this puts your branch back to before it.',R,'Only if you have not pushed. If pushed, use git revert -m 1 <merge-hash>.'],
+[K('file old commit|file specific commit|file previous commit|file from commit'),'git restore --source=<hash> <file>','Brings one file back as it was in an older commit.',D,'Overwrites your current version of that file. Commit or stash it first.'],
+[K('list branch|show branch|all branch|which branch|current branch|what branch'),'git branch -a','Lists local branches, and remote ones with -a. The current one has a star.',S,'Nothing to fear. It only reads.'],
+[K('show commit!|commit detail|see commit change|inspect commit|what change commit'),'git show <hash>','Shows the message and exact changes of one commit.',S,'Use git log --oneline to find the hash first.'],
+[K('remote branch|branch remote|branch github|track remote'),'git fetch\ngit switch <branch>','Fetch learns about remote branches, then switch creates your local copy that tracks it.',S,'If the name is not found, run git branch -r to see exact names.'],
+[K('squash!|merge commit|many commit|commit one|multiple commit'),'git rebase -i HEAD~3','Opens a list where you can squash the last 3 commits into one.',R,'Never do this on commits you already pushed to a shared branch.'],
+[K('push reject|push fail|non fast forward|push error|cannot push|updates reject|fetch first|behind'),'git pull\ngit push','Someone pushed before you. Pull their commits, then push again.',S,'Never force-push to get past this. It overwrites your teammate\u2019s work.'],
+[K('not repo|fatal repo|not git|no git folder'),'git init\n# or cd into the right project folder','Git only works inside a repository. Move into the project folder, or create one with init.',S,'Do not run init in your home folder.'],
+[K('detached head!|detach head|head detach'),'git switch -c <new-branch>   # keep the work\ngit switch main             # or just leave','You are looking at an old commit, not a branch. Make a branch to keep anything you did.',S,'Switching away without a branch can lose new commits (reflog may save them).'],
+[K('new branch push|push new branch|upstream!|no upstream'),'git push -u origin <branch>','Publishes a new branch and remembers it, so later git push just works.',S,'Check the branch name with git branch first.'],
+[K('blame!|who change|who write|who edit'),'git blame <file>','Shows who last changed each line, and in which commit.',S,'It only reads.'],
+[K('bisect!|commit break|bug introduced|find bug'),'git bisect start\ngit bisect bad\ngit bisect good <hash>','Git helps you find the commit that introduced a bug by testing halves of history.',S,'End with git bisect reset to return to normal.'],
+[K('remote add|connect github|link repo|connect repo|origin!'),'git remote add origin <url>','Links your local repo to a shared one, usually on GitHub.',S,'A wrong URL gives repository not found.'],
+[K('change remote|wrong remote|remote url|change origin'),'git remote set-url origin <url>','Changes where push and pull go.',S,'Check with git remote -v.'],
+[K('tell who|user name|user email|author unknown|identity!'),'git config --global user.name "Your Name"\ngit config --global user.email "you@example.com"','Tells Git who you are, for the commits you make.',S,'Use the same email as your GitHub account so commits link to you.'],
+[K('auth!|permission denied'),'git remote -v   # see which URL you use','GitHub does not accept your account password for Git over HTTPS. Use a personal access token, or switch to an SSH key.',S,'Never paste tokens into code or commit them.'],
+[K('unrelated history|refuse merge'),'git pull origin main --allow-unrelated-histories','Lets Git join two repositories that started separately.',S,'Can make messy merges. Use it only when you mean to join two projects.'],
+[K('large file|file big|100 mb|file size|file large'),'git rm --cached <bigfile>\ngit commit --amend\n# for big assets, use Git LFS','GitHub refuses files over 100 MB. Remove the file from the commit, and use Git LFS for big files.',R,'If the file is in older commits too, it must be removed from those as well.'],
+[K('undo amend|undo reset|undo rebase|undo last git'),'git reflog\ngit reset --hard HEAD@{1}','Reflog remembers where HEAD was. This jumps back to the point before your last command.',R,'Check the reflog list first so you pick the right line.'],
+[K('fetch!|pull fetch'),'git fetch   # look, change nothing\ngit pull    # fetch + merge','Fetch downloads new commits but does not touch your work. Pull does fetch and then merges.',S,'Pull with uncommitted edits can conflict. Commit or stash first.'],
+[K('tag!|release version|mark version'),'git tag v1.0\ngit push origin v1.0','Puts a permanent name on a commit, such as a release.',S,'Tags are not pushed automatically.'],
+[K('clone!|copy repo|get project'),'git clone <url>','Downloads a whole repository with its history.',S,'Clone into a fresh folder, not inside another repo.'],
+[K('graph!|pretty log|visual history|tree'),'git log --oneline --graph --all','Draws the commit history and all branches as a text graph.',S,'It only reads.']);
+const SYN={},syn=(c,l)=>l.split(' ').forEach(w=>SYN[w]=c);
+syn('repo','repos repository repositories project projects folder codebase');
+syn('delete','deleted deleting remove removed erase erased wipe wiped drop dropped');
+syn('undo','revert reverted reverse rollback cancel');
+syn('recover','restore restored retrieve regain recovered');
+syn('lost','missing vanished disappeared gone');
+syn('wrong','mistake mistakenly oops accidentally accident wrongly incorrect');
+syn('push','upload publish send');syn('pull','download sync update');
+syn('commit','committed committing commits save saved');
+syn('message','msg comment description');
+syn('old','older previous earlier prior past former yesterday');
+syn('version','state');syn('merge','combine join integrate');
+syn('ignore','ignored gitignore');
+syn('auth','password credential credentials authentication login denied token ssh 403');
+syn('conflict','conflicts conflicting');syn('stage','staged staging');
+syn('branch','branches');syn('file','files');
+const tok=w=>{w=SYN[w]||w;return w.length>4?w.replace(/(ing|ed|es|s|e)$/,''):w};
+const STOP=new Set('a an the my i is to of it and how do does can on in for me you we are was be that this with'.split(' '));
+const tk=q=>q.toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w&&!STOP.has(w)).map(tok);
+const ed1=(a,b)=>{if(a.length<b.length)[a,b]=[b,a];let i=0;while(i<b.length&&a[i]==b[i])i++;return a.length==b.length?(a.slice(i+1)==b.slice(i+1)||(a[i]==b[i+1]&&a[i+1]==b[i]&&a.slice(i+2)==b.slice(i+2))):a.slice(i+1)==b.slice(i)};
+const near=(a,b)=>a==b||(a.length>4&&b.length>4&&Math.abs(a.length-b.length)<2&&ed1(a,b));
+IN[3][0].push('already push','push bad commit','push wrong commit');IN[4][0]=K('lost|recover|gone after|get back|reflog|reset hard');IN[9][0].push('merge conflict','conflict help');IN[7][0].push('stash');IN[19][0]=K('lost branch|recover branch|branch back|wrong delete branch');
+const PH=IN.map(e=>{const seen={};return e[0].map(k=>tk(k.replace(/!/g,''))).filter(p=>{const g=[...p].sort().join(' ');if(!p.length||seen[g])return false;return seen[g]=1})});
+function card(box,e,label){const d=document.createElement('div');d.style.cssText='padding:10px 0;border-top:1px solid var(--bd)';
+ const h=document.createElement('h3');h.textContent=label;d.append(h);
+ const pre=document.createElement('pre'),c=document.createElement('code');c.textContent=e[1];pre.append(c);d.append(pre);
+ const s=document.createElement('span');s.className='bd '+RK[e[3]];s.textContent=e[3];d.append(s);
+ [['In plain English',e[2]],['If you do it wrong',e[4],'w']].forEach(r=>{const x=document.createElement('div'),b=document.createElement('strong'),t=document.createElement('span');x.style.margin='6px 0';b.textContent=r[0]+': ';if(r[2])b.className=r[2];t.textContent=r[1];x.append(b,t);d.append(x)});box.append(d)}
+function run(){const T=tk($('q').value);if(!T.length)return;
+ const sc=IN.map((e,i)=>[PH[i].reduce((a,p)=>a+(p.length&&p.every(x=>T.some(t=>near(t,x)))?(p.length>1?p.length*2:2):0),0),i]).filter(x=>x[0]>=2).sort((a,b)=>b[0]-a[0]||a[1]-b[1]);
+ const box=$('ans');box.hidden=false;box.textContent='';
+ if(!sc.length){box.textContent='I am not sure which command fits. Try words like \u201cundo\u201d, \u201clost\u201d, \u201cbranch\u201d, \u201cpush\u201d, \u201cstash\u201d or \u201cconflict\u201d, or tap one of the examples above.';return}
+ sc.filter(x=>x[0]>=Math.max(2,sc[0][0]/2)).slice(0,3).forEach((x,n)=>card(box,IN[x[1]],n?'Could also mean':'Best match'))}
+$('go').onclick=run;$('q').addEventListener('keydown',e=>{if(e.key=='Enter')run()});
+$('chips').innerHTML=['I committed to the wrong branch','I want my old file back','I already pushed a bad commit','I lost commits after reset','I need to switch branch with unsaved work','I typed the wrong commit message','I need my old repo back','How do I delete a branch?','Push rejected, what now?','How do I undo git add?'].map(t=>`<button>${t}</button>`).join('');
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b){$('q').value=b.textContent;run()}};
+$('tb').tBodies[0].innerHTML=CS.map(r=>`<tr><td><code>${esc(r[0])}</code></td><td>${r[1]}</td><td><span class="bd ${r[2].slice(0,3)}">${r[2]}</span></td></tr>`).join('');
+$('md').onclick=()=>{copy('| Command | Meaning | Safety |\n|---|---|---|\n'+CS.map(r=>`| \`${r[0]}\` | ${r[1]} | ${r[2]} |`).join('\n'));$('md').textContent='Copied ✓';setTimeout(()=>$('md').textContent='Copy as Markdown',1500)};
+addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+ if(e.key==' '){e.preventDefault();play()}else if(e.key=='ArrowRight'){stop();show(idx+1)}else if(e.key=='ArrowLeft'){stop();show(idx-1)}});
+load(location.hash.slice(1));
+</script>
+</body>
+</html>
