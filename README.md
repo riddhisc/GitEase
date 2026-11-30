@@ -6,6 +6,7 @@ An interactive Git teacher that runs entirely in your browser. No install, no ac
 
 - **Five animated lessons** in a split-screen format: the script on the left with the active line highlighted, an animated repo diagram on the right.
   Branching, Merge vs Rebase, Stash, Reset vs Revert, Cherry-pick.
+- **App-style layout:** top navigation (Learn, Find a command, Every command, Examples, Cheat sheet), a lesson sidebar, clickable step dots, a quick-check question after each lesson with progress ticks, and a filter for the command guide.
 - **"Which command do I need?"** – describe a problem in your own words ("I need my old repo back") and get the command, a plain-English explanation, a safety badge and what happens if you do it wrong. It understands everyday wording and small typos, and covers 50+ common problems.
 - **Every command with a real example** – what it does in a project, what happens if you skip it, what happens if you do it wrong, and how to fix it.
 - **Worked examples**, a **cheat sheet** (copy as Markdown or print) and a **glossary**.

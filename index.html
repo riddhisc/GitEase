@@ -83,18 +83,48 @@ body.reel .wrap{max-width:420px}
 body.reel .body{grid-template-columns:1fr;grid-template-rows:auto 280px}
 @media (max-width:560px){.body{grid-template-columns:1fr}.code{border-right:0;border-bottom:1px solid #1c2330}.vis{height:320px}.cards{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.el,.nd circle,.bc,.bc .f{transition:none;animation:none}}
+
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;align-items:center;gap:16px;padding:10px 20px;background:var(--bg);border-bottom:1px solid var(--bd);flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:8px}.brand b{font-size:20px}.brand small{color:var(--mut)}.logo{font-size:20px}
+.nav{display:flex;gap:4px;overflow-x:auto;flex:1}
+.nav button{border:0;background:none;color:var(--mut);font:inherit;font-size:14px;padding:8px 12px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.nav button[aria-current="true"]{background:var(--ac);color:#fff}
+.nav button:not([aria-current="true"]):hover{background:var(--card);color:var(--fg)}
+.prog{font-size:13px;color:var(--mut);border:1px solid var(--bd);border-radius:999px;padding:3px 12px;white-space:nowrap}
+.app{max-width:1360px;margin:0 auto;padding:20px}
+.learn{display:grid;grid-template-columns:270px 1fr;gap:20px;align-items:start}
+.learn .tabs{flex-direction:column;overflow:visible;position:sticky;top:80px;margin:0;padding:0}
+.learn .tabs button{border-radius:12px;text-align:left;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.tabs button b{font-size:15px}.tabs button small{font-size:12px;opacity:.75}
+.tabs button.done b::after{content:" \2713";color:#2a9d57}.tabs button[aria-current="true"].done b::after{color:#fff}
+.body{min-height:460px}.panel{box-shadow:0 8px 30px rgba(0,0,0,.18)}
+.dots{display:flex;gap:6px;justify-content:center;margin:6px 0 12px}
+.dots button{width:30px;height:6px;padding:0;border:0;border-radius:3px;background:var(--bd);cursor:pointer}
+.dots button.on{background:var(--ac)}.dots button.cur{height:9px;box-shadow:0 0 0 2px rgba(110,160,255,.4)}
+.cards{grid-template-columns:repeat(3,1fr)}
+#qo{display:flex;flex-direction:column;gap:6px;margin:8px 0}#qo button{text-align:left}
+#qf.ok{color:#2a9d57}#qf.bad{color:#e5534b}
+.view h2{margin-top:0}
+#ans{background:none;border:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+#ans>div{background:var(--card);border:1px solid var(--bd)!important;border-radius:12px;padding:14px!important}
+.ask input{font-size:17px;padding:14px 16px}
+#gd{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:10px;align-items:start}
+#ex{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:10px;align-items:start}
+#gd details,#ex details{margin-top:0}
+#gf{width:100%;max-width:420px;padding:10px 14px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--fg);font:inherit;margin-bottom:12px}
+.foot{text-align:center}
+body.reel .top,body.reel aside,body.reel .view:not(#v-learn),body.reel .dots,body.reel .foot{display:none}
+body.reel .app{max-width:440px}body.reel .learn{grid-template-columns:1fr}
+.learn>*{min-width:0}
+@media (max-width:860px){.nav{flex-basis:100%;order:3;min-width:0}.learn{grid-template-columns:minmax(0,1fr)}.learn .tabs{flex-direction:row;overflow-x:auto;position:static}.learn .tabs button{flex:none}.tabs button small{display:none}.cards{grid-template-columns:1fr}.app{padding:12px}#gd,#ex{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<div class="wrap">
-<div class="hdr"><h1>Git, without the fear.</h1><p class="sub">See every command happen. Pick a lesson, press play – or use Space and the arrow keys.</p></div>
-<div class="cheat finder"><h2>Which command do I need?</h2>
-<p class="sub">Describe your problem in your own words, or tap an example.</p>
-<div class="ask"><input id="q" maxlength="500" placeholder="e.g. I committed to the wrong branch" aria-label="Describe your Git problem"><button class="btn" id="go">Find command</button></div>
-<div class="chips" id="chips"></div>
-<div class="card" id="ans" hidden aria-live="polite"></div>
-</div>
-<div class="tabs" id="tabs" role="tablist"></div>
+<header class="top"><div class="brand"><span class="logo">🌿</span><b>GitEase</b><small>Git, without the fear</small></div><nav class="nav" id="nav"></nav><div class="prog" id="prog" title="Lessons whose quick check you answered correctly"></div></header>
+<main class="app">
+<section class="view" id="v-learn"><div class="learn">
+<aside><div class="tabs" id="tabs" role="tablist"></div></aside>
+<div class="stage">
 <div class="panel" id="panel">
  <div class="bar"><span class="dot"></span><span id="file"></span><span class="r"><span id="cmd"></span><span class="pill">Git</span></span></div>
  <div class="body">
@@ -107,6 +137,7 @@ body.reel .body{grid-template-columns:1fr;grid-template-rows:auto 280px}
  </div>
 </div>
 <div class="title" id="title"></div>
+<div class="dots" id="dots"></div>
 <div class="ctl">
  <button id="bk" aria-label="Step back">◀ Back</button>
  <button id="pl" class="pri">▶ Play</button>
@@ -119,25 +150,33 @@ body.reel .body{grid-template-columns:1fr;grid-template-rows:auto 280px}
 <div class="cards">
  <div class="card"><h3>When would I use this?</h3><p id="when"></p></div>
  <div class="card"><h3>Common mistake</h3><p id="mist"></p></div>
+ <div class="card"><h3>Quick check</h3><p id="qq"></p><div id="qo"></div><p id="qf" aria-live="polite"></p></div>
 </div>
-<div class="cheat">
-<h2>Every command, with a real example</h2><p class="sub">Example project: a small shop website. For each command you get what it does there, what happens if you skip it, what happens if you get it wrong, and how to fix it. The section for the lesson you are on opens by itself.</p><div id="gd"></div>
-<h2>Cheat sheet</h2>
+</div></div></section>
+<section class="view" id="v-finder" hidden><h2>Which command do I need?</h2>
+<p class="sub">Describe your problem in your own words, or tap an example. It understands everyday wording and small typos.</p>
+<div class="ask"><input id="q" maxlength="500" placeholder="e.g. I committed to the wrong branch" aria-label="Describe your Git problem"><button class="btn" id="go">Find command</button></div>
+<div class="chips" id="chips"></div>
+<div class="card" id="ans" hidden aria-live="polite"></div></section>
+<section class="view" id="v-commands" hidden><h2>Every command, with a real example</h2>
+<p class="sub">Example project: a small shop website. For each command: what it does there, what happens if you skip it, what happens if you get it wrong, and how to fix it.</p>
+<input id="gf" placeholder="Filter commands, e.g. stash" aria-label="Filter commands"><div id="gd"></div></section>
+<section class="view" id="v-examples" hidden><h2>Worked examples</h2>
+<p class="sub">Five situations from the shop website project: the commands in order, what you will see, and what happens if it goes wrong.</p><div id="ex"></div></section>
+<section class="view" id="v-cheat" hidden><h2>Cheat sheet</h2>
 <div class="scroll"><table id="tb"><thead><tr><th>Command</th><th>In plain English</th><th>Safety</th></tr></thead><tbody></tbody></table></div>
 <p><button class="btn" id="md">Copy as Markdown</button> <button class="btn" onclick="window.print()">Print / PDF</button></p>
 <details><summary>Glossary</summary><dl>
 <dt>commit</dt><dd>A save point in your project, like a checkpoint in a game.</dd>
-<dt>branch</dt><dd>A movable label on a commit – a parallel timeline you can work on safely.</dd>
+<dt>branch</dt><dd>A movable label on a commit: a parallel timeline you can work on safely.</dd>
 <dt>HEAD</dt><dd>A “you are here” marker showing which commit or branch you are on.</dd>
 <dt>merge</dt><dd>Join two timelines together with a new commit. History stays truthful.</dd>
 <dt>rebase</dt><dd>Copy your commits on top of another branch to get one straight line. Never do it on shared branches.</dd>
 <dt>stash</dt><dd>A stack of sticky notes for unsaved work: tuck it away now, bring it back later.</dd>
 <dt>reflog</dt><dd>Git’s diary of everywhere HEAD has been. It can rescue “lost” commits.</dd>
-</dl></details>
-<h2>Worked examples</h2><p class="sub">Five situations from the shop website project. Each one shows the commands in order, what you will see, and what happens if it goes wrong.</p><div id="ex"></div>
-</div>
-<p class="foot">GitEase is a prototype. Everything here is simulated in your browser; no real Git runs. Diagrams are simplified, and the sandbox terminal, rescue wizard and quizzes are the next phases.</p>
-</div>
+</dl></details></section>
+</main>
+<p class="foot">GitEase is a prototype. Everything here is simulated in your browser; no real Git runs. Diagrams are simplified, and the sandbox terminal, rescue wizard and more lessons are the next phases.</p>
 <script>
 const N=(p,id,x,y,c)=>({t:'n',k:'n'+p+id,id,x,y,c:c||''});
 const E=(p,a,b,d)=>({t:'e',k:'e'+p+a+b,a:'n'+p+a,b:'n'+p+b,d});
@@ -203,6 +242,21 @@ const L=[
  when:'Reset to pretend a local commit never happened. Revert to undo a commit you already pushed.',mist:'Using reset --hard on shared history, or expecting it to be gone for ever. git reflog can usually bring it back.'},
 {id:'cherry-pick',n:5,file:'cherry_pick.sh',cmd:'git cherry-pick',title:'Cherry-pick',lines:['git switch main','git log --oneline feature','git cherry-pick fdbe99e'],steps:ch,
  when:'You need one commit from another branch, not the whole branch.',mist:'Picking the same commit twice. Merging later can then show confusing duplicates.'}];
+const QZ=[
+['You run git switch -c feature and then commit. Where does the new commit go?',['main','feature','Both branches'],1,'HEAD moved to feature, so the commit lands there and main stays where it was.'],
+['Which command gives you one straight line of history?',['git merge feature','git rebase main','git stash'],1,'Rebase copies your commits on top of main. Merge keeps both lines and adds a merge commit.'],
+['After git stash, what does git status --short show?',['Your changed files','Nothing: the tree is clean','An error'],1,'Your changes are tucked away on the stash, so the working tree is clean.'],
+['A bad commit is already pushed. Which undo is safe for teammates?',['git reset --hard HEAD~1','git revert HEAD','git stash'],1,'Revert adds a new commit that undoes the bad one. Reset rewrites history that others already have.'],
+['What does git cherry-pick fdbe99e do?',['Moves the whole branch','Copies that one commit onto your current branch','Deletes that commit'],1,'It makes a copy of that commit, C\u2019, on the branch you are on.']];
+L.forEach((l,i)=>l.q=QZ[i]);
+const VB=['20 60 220 160',null,null,null,'0 40 230 150'];L.forEach((l,i)=>l.vb=VB[i]);
+let DONE=new Set();try{DONE=new Set(JSON.parse(localStorage.getItem('ge')||'[]'))}catch(e){}
+function prog(){$('prog').textContent=DONE.size+' of '+L.length+' checked';document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('done',DONE.has(b.dataset.id)))}
+function buildDots(){$('dots').innerHTML=cur.steps.map((_,j)=>`<button aria-label="Go to step ${j+1}"></button>`).join('');document.querySelectorAll('#dots button').forEach((d,j)=>d.onclick=()=>{stop();show(j)})}
+function buildQuiz(){const q=cur.q;$('qq').textContent=q[0];$('qf').textContent='';$('qf').className='';$('qo').textContent='';
+ q[1].forEach((t,i)=>{const b=document.createElement('button');b.className='btn';b.textContent=t;b.onclick=()=>{const ok=i==q[2];$('qf').textContent=(ok?'Correct. ':'Not quite. ')+q[3];$('qf').className=ok?'ok':'bad';if(ok){DONE.add(cur.id);try{localStorage.setItem('ge',JSON.stringify([...DONE]))}catch(e){}prog()}};$('qo').append(b)})}
+const VW=[['learn','Learn'],['finder','Find a command'],['commands','Every command'],['examples','Examples'],['cheat','Cheat sheet']];
+function view(v){document.querySelectorAll('.view').forEach(x=>x.hidden=x.id!='v-'+v);document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v==v));if(v!='learn')stop();scrollTo(0,0)}
 const CS=[['git switch -c <name>','Create a branch and move to it','Safe'],['git merge <branch>','Bring another branch into this one','Safe'],['git rebase <branch>','Replay your commits on top of another branch','Rewrites history'],['git stash / git stash pop','Tuck away / bring back unsaved work','Safe'],['git reset --hard HEAD~1','Throw away the last commit and its changes','Destructive'],['git revert HEAD','Undo the last commit with a new commit','Safe'],['git cherry-pick <hash>','Copy one commit onto this branch','Safe'],['git reflog','See where HEAD has been, to recover lost commits','Safe']];
 const $=i=>document.getElementById(i),lay=$('lay'),els={};let cur,idx=0,timer=null,playing=false;
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
@@ -224,6 +278,7 @@ function draw(items){const nodes={},seen={};items.forEach(i=>{if(i.t=='n')nodes[
 function boxes(b){const f=a=>a.length?a.map(x=>`<div class="f"><i>M</i>${x}</div>`).join(''):'';
  $('bx').innerHTML=`<div class="box"><h4>working tree</h4><div class="bc">${b[0].length?f(b[0]):'<span class="ok">clean</span>'}</div></div><div class="box"><h4>stash</h4><div class="bc">${b[1].length?'<small>stash@{0}</small>'+f(b[1]):'<small>empty</small>'}</div></div>`}
 function show(i){idx=Math.max(0,Math.min(cur.steps.length-1,i));const s=cur.steps[idx];
+ document.querySelectorAll('#dots button').forEach((d,j)=>{d.classList.toggle('on',j<=idx);d.classList.toggle('cur',j==idx)});
  document.querySelectorAll('.ln').forEach((e,j)=>e.classList.toggle('on',j==s.l));
  $('cap').textContent=s.c;
  if(s.b){$('svg').style.display='none';$('bx').style.display='flex';boxes(s.b)}else{$('svg').style.display='';$('bx').style.display='none';draw(s.s)}}
@@ -234,13 +289,14 @@ function play(){if(playing){stop();return}if(idx>=cur.steps.length-1)show(0);pla
 function load(id){stop();cur=L.find(l=>l.id==id)||L[0];lay.textContent='';for(const k in els)delete els[k];
  $('file').textContent=cur.file;$('cmd').textContent=cur.cmd;$('title').textContent=cur.n+'. '+cur.title;
  $('code').innerHTML=cur.lines.map((s,i)=>`<div class="ln"><b>${i+1}</b><span>${hl(s)}</span></div>`).join('');
- $('when').textContent=cur.when;$('mist').textContent=cur.mist;
+ $('when').textContent=cur.when;$('mist').textContent=cur.mist;buildDots();buildQuiz();prog();$('svg').setAttribute('viewBox',cur.vb||'0 0 300 300');
  document.querySelectorAll('#gd details').forEach(d=>d.open=d.dataset.l==cur.id);
  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.id==cur.id));
  show(0);if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setTimeout(()=>{if(!playing&&idx==0)play()},500)}
-$('tabs').innerHTML=L.map(l=>`<button data-id="${l.id}" role="tab">${l.n}. ${l.title}</button>`).join('');
-$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){location.hash=b.dataset.id}};
-addEventListener('hashchange',()=>load(location.hash.slice(1)));
+const SUB=['Work safely, away from main','Two ways to combine work','Park unsaved changes','Two safe ways to undo','Copy a single commit'];
+$('tabs').innerHTML=L.map((l,i)=>`<button data-id="${l.id}" role="tab"><b>${l.n}. ${l.title}</b><small>${SUB[i]}</small></button>`).join('');
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){view('learn');if(location.hash.slice(1)==b.dataset.id)load(b.dataset.id);else location.hash=b.dataset.id}};
+addEventListener('hashchange',()=>{view('learn');load(location.hash.slice(1))});
 $('pl').onclick=play;$('fw').onclick=()=>{stop();show(idx+1)};$('bk').onclick=()=>{stop();show(idx-1)};
 $('rs').onclick=()=>{stop();show(0);play()};
 $('rl').onclick=()=>{const r=document.body.classList.toggle('reel');$('rl').textContent=r?'Exit reel view':'Reel view';show(0);if(r){stop();play()}};
@@ -370,6 +426,10 @@ $('tb').tBodies[0].innerHTML=CS.map(r=>`<tr><td><code>${esc(r[0])}</code></td><t
 $('md').onclick=()=>{copy('| Command | Meaning | Safety |\n|---|---|---|\n'+CS.map(r=>`| \`${r[0]}\` | ${r[1]} | ${r[2]} |`).join('\n'));$('md').textContent='Copied ✓';setTimeout(()=>$('md').textContent='Copy as Markdown',1500)};
 addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
  if(e.key==' '){e.preventDefault();play()}else if(e.key=='ArrowRight'){stop();show(idx+1)}else if(e.key=='ArrowLeft'){stop();show(idx-1)}});
+$('nav').innerHTML=VW.map(v=>`<button data-v="${v[0]}">${v[1]}</button>`).join('');
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b)view(b.dataset.v)};
+$('gf').oninput=()=>{const v=$('gf').value.toLowerCase().trim();document.querySelectorAll('#gd details').forEach(d=>d.hidden=!!v&&!d.textContent.toLowerCase().includes(v))};
+view('learn');
 load(location.hash.slice(1));
 </script>
 </body>
