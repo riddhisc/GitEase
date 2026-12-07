@@ -6,7 +6,7 @@ An interactive Git and GitHub teacher that runs entirely in your browser. No ins
 
 ## What is inside
 
-### 10 animated lessons in two tracks
+### 11 animated lessons in three tracks
 Each lesson is a short "video-style" walkthrough: the script on the left with the active line highlighted, an animated diagram on the right, a plain-English caption, and clickable step dots.
 
 **Git basics**
@@ -23,13 +23,16 @@ Each lesson is a short "video-style" walkthrough: the script on the left with th
 9. Deploy with GitHub Pages
 10. When the Build Fails (reading a failed run and fixing it)
 
+**Workflow tools**
+11. Share Changes as a Patch (`git diff`, `git apply`, `git checkout -- file`)
+
 Every lesson ends with a quick-check question. Correct answers tick the lesson off and fill the progress meter.
 
 ### Learning tools
-- **Finder ("Which command do I need?"):** describe a problem in your own words, such as "I need my old repo back", and get up to three possible answers with the command, a plain-English explanation, a safety badge (Safe, Rewrites history, Destructive) and what happens if you get it wrong. It covers about 59 common problems and understands everyday wording and small typos. It is rule-based (keywords, synonyms and fuzzy matching), not AI, so it works offline.
-- **Every command, with a real example:** 24 commands and workflow tasks. For each one: an example in a small shop-website project, what happens if you skip it, what happens if you do it wrong, and how to fix it. It has a live filter.
-- **Worked examples:** 5 step-by-step situations (start and share a project, build a feature safely, a hotfix mid-work, undo a mistake, pull before you push).
-- **Cheat sheet:** 11 commands with safety badges. Copy as Markdown or print.
+- **Finder ("Which command do I need?"):** describe a problem in your own words, such as "I need my old repo back", and get up to three possible answers with the command, a plain-English explanation, a safety badge (Safe, Rewrites history, Destructive) and what happens if you get it wrong. It covers about 64 common problems and understands everyday wording and small typos. It is rule-based (keywords, synonyms and fuzzy matching), not AI, so it works offline.
+- **Every command, with a real example:** 31 commands and workflow tasks. For each one: an example in a small shop-website project, what happens if you skip it, what happens if you do it wrong, and how to fix it. It has a live filter.
+- **Worked examples:** 6 step-by-step situations (start and share a project, build a feature safely, a hotfix mid-work, undo a mistake, pull before you push, ship a change as a patch).
+- **Cheat sheet:** 15 commands with safety badges. Copy as Markdown or print.
 - **Glossary** of the terms used.
 
 ### Interface
