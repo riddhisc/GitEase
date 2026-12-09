@@ -1,0 +1,74 @@
+# Contributing to GitEase
+
+Thanks for helping people learn Git without the fear. GitEase is plain HTML, CSS and JavaScript: no framework, no bundler, no runtime dependencies, and no AI service. Please keep it that way.
+
+## Run it
+
+Browsers block ES modules on pages opened straight from disk, so serve the folder:
+
+```
+python -m http.server 8000
+```
+
+then open http://localhost:8000 (any static server works, for example `npx serve`).
+
+## Test it
+
+```
+node --test
+```
+
+Needs Node 18 or newer and nothing else to install. The same command runs in GitHub Actions on every push and pull request.
+
+## How the code is organised
+
+| Folder | What lives there | Touches the DOM? |
+|---|---|---|
+| `lessons/` | All lesson, guide, example and cheat-sheet content as plain data | No |
+| `finder/` | The "which command do I need?" knowledge base (`intents.js`) and matcher (`matcher.js`) | No |
+| `engine/` | `scene-items.js` (helpers lessons use to describe a diagram) and `render.js` (draws a scene) | `render.js` only |
+| `ui/` | Everything that reads or changes the page: player, tabs, finder screen, theme, full screen, keyboard | Yes |
+| `tests/` | `node --test` suites for the data, the finder and consistency checks | No |
+
+Data modules must stay DOM-free so they can be tested in Node. A test enforces this.
+
+## Add or change a lesson
+
+A lesson is an object in `lessons/basics.js`, `github.js` or `tools.js`:
+
+```js
+{id:'my-lesson',n:12,file:'my_lesson.sh',cmd:'git something',title:'My Lesson',
+ lines:['git something','git something --else'],          // the script shown on the left
+ steps:[{l:-1,c:'caption before anything runs',s:[...]},    // l = line to highlight (-1 = none)
+        {l:0,c:'what the first command did',s:[...]}],
+ when:'When you would use it.',mist:'The common mistake.',
+ q:['Quick-check question?',['wrong','right','wrong'],1,'Why the right one is right.']}
+```
+
+Each step has a caption `c`, a script line `l`, and exactly one scene:
+
+- `s`: a commit diagram built from `N` (commit), `E` (edge), `TIP` (branch pill, optionally with HEAD) and `X` (label) in `engine/scene-items.js`
+- `b` (with `h` headings): two boxes, for example `[['app.py'],[]]` for working tree and stash
+- `p` (with `t` trigger text): job cards `[name, state, detail]` where state is `ok`, `bad`, `run`, `skip` or `wait`
+
+Then add the lesson to the list in `lessons/index.js` (and a subtitle), add its commands to `lessons/guide.js`, and update the counts in the README. The tests tell you if something is inconsistent.
+
+## Add finder phrasings
+
+Add or edit an intent in `finder/intents.js`: `[phrases, command, explanation, safety, if you do it wrong]`. Then add the real sentence a learner would type to `tests/finder.test.mjs`. If a phrasing misses, add the test first, watch it fail, then fix the phrases.
+
+## Style
+
+- Vanilla JavaScript with ES modules. No new dependencies.
+- Keep files short and readable, with a comment saying what each file is for.
+- Plain, friendly wording in anything a learner reads. Say what happens if they get it wrong.
+- Meaning must never rely on colour alone, and everything must work with the keyboard.
+
+## Before you open a pull request
+
+- [ ] `node --test` passes
+- [ ] Tried it in a browser (light and dark theme, and at 360 px wide)
+- [ ] README counts and screenshots still match
+- [ ] One focused change per pull request, with a short description of why
+
+By contributing you agree that your work is released under the MIT licence in `LICENSE`.

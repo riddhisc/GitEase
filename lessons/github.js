@@ -1,0 +1,50 @@
+// GitHub & deployment: lessons 6-10 (pull requests, CI, workflow file, Pages deploy, failed build).
+// Steps use two scene kinds: boxes (b) for local vs GitHub, pipeline cards (p) for jobs.
+
+const J=(n,s,t)=>[n,s,t],HB=['your computer','GitHub'];
+const WF=[['trigger','on: push'],['job','test'],['runner','ubuntu-latest'],['step 1','actions/checkout@v4'],['step 2','npm test']];
+const WC=['on: says when to run. Here, on every push','jobs: what to run. This job is called test','runs-on: which fresh machine GitHub should use','steps run in order. First, download your code','second, run your tests. If any step fails, the job fails'];
+const B3=(a,b,c,x,y,z)=>[J('build',a,x||''),J('report-build-status',b,y||''),J('deploy',c,z||'')];
+export const github=[
+{id:'push-and-pr',n:6,file:'share_work.sh',cmd:'push / pull request',title:'Push & Pull Request',lines:['git push -u origin feature','# on GitHub: open a Pull Request','# a teammate reviews and approves','# on GitHub: Merge pull request','git switch main','git pull'],
+ steps:[{l:-1,c:'your commit exists only on your computer',h:HB,e:['nothing','not on GitHub yet'],m:'\u25cf',b:[['feature: add login'],[]]},
+ {l:0,c:'push uploads your branch to GitHub',h:HB,m:'\u25cf',b:[['feature: add login'],['feature: add login']]},
+ {l:1,c:'a Pull Request asks to merge feature into main, and waits for review',t:'Pull Request #1: feature \u2192 main',p:[J('Pull Request #1','run','waiting for review')]},
+ {l:2,c:'a teammate reads the changes and approves',t:'Pull Request #1: feature \u2192 main',p:[J('Pull Request #1','ok','1 approval')]},
+ {l:3,c:'merging brings feature into main, on GitHub',t:'Pull Request #1: feature \u2192 main',p:[J('Pull Request #1','ok','merged into main')]},
+ {l:4,c:'your main is now behind GitHub\u2019s main',h:HB,e:['main is behind','up to date'],m:'\u25cf',b:[[],['main: add login']]},
+ {l:5,c:'git pull brings your computer up to date',h:HB,m:'\u25cf',b:[['main: add login'],['main: add login']]}],
+ when:'Every time you work in a team: it is how changes get reviewed before they reach main.',mist:'Pushing straight to main and skipping review. Many teams protect main so this is not allowed.',
+ q:['After git commit but before git push, where does your commit exist?',['On GitHub','Only on your computer','On every teammate\u2019s computer'],1,'A commit stays local until you push it.']},
+{id:'ci-checks',n:7,file:'ci_checks.sh',cmd:'GitHub Actions (CI)',title:'CI: Automatic Checks',lines:['git push','# GitHub starts a workflow run','# job: test runs your tests','# job: lint checks code style','# all green: safe to merge'],
+ steps:[{l:-1,c:'CI is a robot that checks every push for you',t:'workflow: CI',p:[J('test','wait','npm test'),J('lint','wait','npm run lint')]},
+ {l:0,c:'you push, and GitHub notices',t:'event: push',p:[J('test','wait','npm test'),J('lint','wait','npm run lint')]},
+ {l:1,c:'a workflow run starts. Jobs run on fresh GitHub machines',t:'workflow run #1',p:[J('test','run','npm test'),J('lint','run','npm run lint')]},
+ {l:2,c:'tests finish first',t:'workflow run #1',p:[J('test','ok','12 passed'),J('lint','run','npm run lint')]},
+ {l:3,c:'lint finishes too',t:'workflow run #1',p:[J('test','ok','12 passed'),J('lint','ok','no issues')]},
+ {l:4,c:'green ticks on your pull request: safe to merge',t:'\u2713 all checks passed',p:[J('test','ok','12 passed'),J('lint','ok','no issues')]}],
+ when:'On every project you share, so mistakes are caught before they reach main.',mist:'Ignoring a red \u2717 and merging anyway. A failing check is telling you something real.',
+ q:['What does CI do when you push?',['Deploys to production only','Runs automatic checks such as tests and lint','Deletes old branches'],1,'CI runs your tests and checks on a fresh machine and shows a green tick or a red cross.']},
+{id:'workflow-file',n:8,file:'.github/workflows/ci.yml',cmd:'workflow file (YAML)',title:'The Workflow File',lines:['name: CI','on: push','jobs:','  test:','    runs-on: ubuntu-latest','    steps:','      - uses: actions/checkout@v4','      - run: npm test'],
+ steps:[{l:-1,c:'a workflow is a recipe file inside your repo',p:[J('.github/workflows/ci.yml','wait','a recipe GitHub follows')]},
+ ...[1,3,4,6,7].map((ln,i)=>({l:ln,c:WC[i],p:WF.slice(0,i+1).map((x,j)=>J(x[0],j==i?'run':'ok',x[1]))}))],
+ when:'When you want GitHub to do something for you automatically: test, build or deploy.',mist:'Wrong indentation. YAML uses spaces to show structure, and one misplaced space breaks the file.',
+ q:['In a workflow file, what does on: push mean?',['Run the workflow every time someone pushes','Push the workflow to production','Only run it on Mondays'],0,'on: sets the trigger. Here the workflow starts on every push.']},
+{id:'pages-deploy',n:9,file:'deploy_pages.yml',cmd:'GitHub Pages',title:'Deploy with GitHub Pages',lines:['git push origin main','# workflow job: build creates your site','# workflow job: report-build-status','# workflow job: deploy publishes it','# live at yourname.github.io/yourrepo'],
+ steps:[{l:-1,c:'Pages is deployed by a workflow, not by magic',t:'push to main',p:B3('wait','wait','wait')},
+ {l:0,c:'a push to main starts the workflow',t:'push to main',p:B3('run','wait','wait')},
+ {l:1,c:'build checks out your code and builds the site',t:'push to main',p:B3('ok','wait','wait','checkout \u00b7 build')},
+ {l:2,c:'it reports the build status',t:'push to main',p:B3('ok','ok','wait','checkout \u00b7 build','done')},
+ {l:3,c:'deploy publishes the built site',t:'push to main',p:B3('ok','ok','run','checkout \u00b7 build','done')},
+ {l:4,c:'all green: your site is live',t:'\u2713 live at yourname.github.io/yourrepo',p:B3('ok','ok','ok','checkout \u00b7 build','done','published')}],
+ when:'Whenever you want a free website straight from your repo, such as a portfolio or a project demo.',mist:'Expecting the site to update when the build is red. Deploy only runs after build succeeds.',
+ q:['The deploy job is skipped because build failed. What happens to the live site?',['It updates with the new code','It stays as it was','It disappears'],1,'Deploy waits for build. If build fails, nothing new is published and the old site keeps running.']},
+{id:'fix-failed-build',n:10,file:'fix_build.sh',cmd:'read a failed run',title:'When the Build Fails',lines:['# Actions tab: red \u2717 on build','# open the failed step: Checkout','# fatal: No url found for submodule path','git rm --cached learngit','git commit -m "Remove nested folder"','git push'],
+ steps:[{l:0,c:'a red \u2717 means a job failed, so deploy was skipped and the site did not update',t:'push to main',p:B3('bad','ok','skip','failed in 11s','','skipped')},
+ {l:1,c:'open the failed job: the first red step is the clue',t:'job: build',p:[J('Set up job','ok','2s'),J('Pull action image','ok','6s'),J('Checkout','bad','exit code 128')]},
+ {l:2,c:'read the error: Git found a folder it treats as a submodule but has no address for it',t:'step: Checkout',p:[J('learngit','bad','folder with its own .git'),J('.gitmodules','bad','no URL for it')]},
+ {l:3,c:'remove the broken entry from Git. The folder stays on your computer',t:'the fix',p:[J('git rm --cached','run','forget the folder'),J('.gitignore','wait','add learngit/')]},
+ {l:4,c:'save the fix as a commit',t:'the fix',p:[J('git rm --cached','ok','done'),J('commit','ok','Remove nested folder')]},
+ {l:5,c:'push again: everything goes green and the site updates',t:'push to main',p:B3('ok','ok','ok','','','site is live again')}],
+ when:'Any time a workflow shows a red \u2717. Fixing it is the same routine every time.',mist:'Reading the last lines only. The first red step is the cause. Later steps are just fallout.',
+ q:['Where do you look first when a build fails?',['The first red step in the failed job','The README','Your browser history'],0,'The first red step usually holds the real error.']}];

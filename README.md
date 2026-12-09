@@ -1,8 +1,17 @@
 # GitEase – Git, without the fear
 
-An interactive Git and GitHub teacher that runs entirely in your browser. No install, no account, no backend, and no AI service. Everything is a single static page.
+[![CI](https://github.com/riddhisc/GitEase/actions/workflows/ci.yml/badge.svg)](https://github.com/riddhisc/GitEase/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+An interactive Git and GitHub teacher that runs entirely in your browser. No install, no account, no backend, no build step, and no AI service. Everything is static files.
 
 **Live demo:** https://riddhisc.github.io/GitEase/
+
+![A GitEase lesson playing: Merge vs Rebase](assets/demo.gif)
+
+![GitEase lesson player in light theme](docs/screenshots/learn-light.png)
+
+**UI documentation:** [docs/UI.md](docs/UI.md) covers the lo-fi wireframes, hi-fi screens, colour palette, typography, components and accessibility.
 
 ## What is inside
 
@@ -45,23 +54,51 @@ Every lesson ends with a quick-check question. Correct answers tick the lesson o
 
 ## Run it
 
-Open `index.html` in any browser. That is all.
+The code uses ES modules, which browsers block when a page is opened straight from disk. Serve the folder with any static server:
 
-## Deploy it
+```
+python -m http.server 8000
+```
 
-- **GitHub Pages:** Settings → Pages → deploy from the `main`/`master` branch, root folder. (On a free GitHub account, Pages needs a public repository.)
-- **Vercel / Netlify:** import the repository. No build step is needed.
+then open http://localhost:8000. There is nothing to install or build.
+
+## Test it
+
+```
+node --test
+```
+
+Uses Node's built-in test runner (Node 18 or newer, nothing to install). The tests check every lesson's data, the finder's answers for real phrasings (including typos), that this README's numbers match the app, and that the page's element ids match the code.
+
+## Project layout
+
+```
+index.html      page markup, metadata and the entry script
+styles.css      all styling (light and dark themes, full screen, phone layout)
+lessons/        lesson, guide, example and cheat-sheet content as plain data
+finder/         the finder's knowledge base and matcher (no DOM)
+engine/         scene helpers and the renderer that draws each step
+ui/             player, tabs, finder screen, theme, full screen, keyboard
+tests/          node --test suites
+docs/           UI documentation, wireframes, screenshots
+assets/         social image, touch icon, demo GIF
+.github/        CI and GitHub Pages workflow
+```
 
 ## How it works
 
-One file, `index.html`, with plain HTML, CSS and JavaScript. There are no dependencies, no build step and no network requests.
-
-- **Lessons are data.** A lesson is an object with a script (`lines`), a list of `steps`, a quick-check question and short text. Each step names the line to highlight, a caption and a scene.
+- **Lessons are data.** A lesson is an object with a script (`lines`), a list of `steps`, a quick-check question and short text. Each step names the line to highlight, a caption and a scene. See [CONTRIBUTING.md](CONTRIBUTING.md) for the format.
 - **Scenes** are one of three kinds: a commit diagram drawn from small items (commits, edges, branch pills, labels) that animate between steps; a two-box view (for example working tree and stash, or your computer and GitHub); or a pipeline of job cards (waiting, running, passed, failed, skipped) used for CI and deployment.
 - **The finder** turns your sentence into stems (with a synonym table and typo tolerance) and scores it against keyword phrases for each problem.
 - **Saved in your browser** (`localStorage`): your theme and which quick checks you passed. Nothing is sent anywhere.
 
-To add a lesson, add one object to the `L` list with its steps and quick-check question. The sidebar, step dots, progress meter and full-screen mode pick it up automatically.
+## Deploy it
+
+The workflow in `.github/workflows/ci.yml` runs the tests on every push and pull request, and publishes the site to GitHub Pages when you push to the main branch.
+
+One-time setup: **Settings → Pages → Build and deployment → Source: GitHub Actions**. (On a free GitHub account, Pages needs a public repository.)
+
+It also works on Vercel or Netlify: import the repository and leave the build command empty.
 
 ## Limits
 
@@ -70,6 +107,15 @@ To add a lesson, add one object to the `L` list with its steps and quick-check q
 
 ## Roadmap
 
-- Sandbox terminal backed by a small Git engine, so you can type commands and watch the diagram react
-- "I messed up" rescue wizard
-- More lessons (branch protection, secrets in workflows, Level 0 basics) with badges
+1. ✅ Foundation: modules, tests, CI, metadata (this release)
+2. Mini Git engine and a sandbox terminal with challenge mode
+3. "I messed up" rescue wizard and more lessons (merge conflicts, `.gitignore`, reflog, tags, forks, branch protection, secrets)
+4. Polish: finder feedback, badges, offline PWA, deep links, translations, accessibility pass
+
+## Contributing
+
+Pull requests are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) first.
+
+## License
+
+[MIT](LICENSE)
