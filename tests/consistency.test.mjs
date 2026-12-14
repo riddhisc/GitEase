@@ -7,6 +7,8 @@ import {GUIDE} from '../lessons/guide.js';
 import {EXAMPLES} from '../lessons/examples.js';
 import {CHEATSHEET} from '../lessons/cheatsheet.js';
 import {INTENTS} from '../finder/intents.js';
+import {CHALLENGES} from '../lessons/challenges.js';
+import {PRESET_LABELS} from '../lessons/presets.js';
 
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const readme=read('README.md'),html=read('index.html');
@@ -18,6 +20,8 @@ test('README numbers match the real data',()=>{
   assert.equal(n(/about (\d+) common problems/),INTENTS.length);
   assert.equal(n(/(\d+) step-by-step situations/),EXAMPLES.length);
   assert.equal(n(/(\d+) commands with safety badges/),CHEATSHEET.length);
+  assert.equal(n(/(\d+) challenges/),CHALLENGES.length);
+  assert.equal(n(/(\d+) starting repos/),Object.keys(PRESET_LABELS).length);
 });
 
 test('page description and metadata are present and agree with the lesson count',()=>{
@@ -34,5 +38,5 @@ test('every element id the code asks for exists in index.html',()=>{
 });
 
 test('lessons, finder and engine data modules never touch the DOM',()=>{
-  for(const d of ['lessons','finder'])for(const f of readdirSync(new URL('../'+d,import.meta.url)))assert.ok(!/document\.|window\.|localStorage/.test(read(`${d}/${f}`)),`${d}/${f} must stay DOM-free`);
+  for(const d of ['lessons','finder','engine/git'])for(const f of readdirSync(new URL('../'+d,import.meta.url)))assert.ok(!/document\.|window\.|localStorage/.test(read(`${d}/${f}`)),`${d}/${f} must stay DOM-free`);
 });

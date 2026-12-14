@@ -27,6 +27,7 @@ Needs Node 18 or newer and nothing else to install. The same command runs in Git
 | `lessons/` | All lesson, guide, example and cheat-sheet content as plain data | No |
 | `finder/` | The "which command do I need?" knowledge base (`intents.js`) and matcher (`matcher.js`) | No |
 | `engine/` | `scene-items.js` (helpers lessons use to describe a diagram) and `render.js` (draws a scene) | `render.js` only |
+| `engine/git/` | The mini Git engine: `repo.js` (model), `commands.js`, `shell.js` (terminal, safety labels, Tab completion), `graph.js` (commit-graph layout), `text.js` (diff and merge) | No |
 | `ui/` | Everything that reads or changes the page: player, tabs, finder screen, theme, full screen, keyboard | Yes |
 | `tests/` | `node --test` suites for the data, the finder and consistency checks | No |
 
@@ -52,6 +53,12 @@ Each step has a caption `c`, a script line `l`, and exactly one scene:
 - `p` (with `t` trigger text): job cards `[name, state, detail]` where state is `ok`, `bad`, `run`, `skip` or `wait`
 
 Then add the lesson to the list in `lessons/index.js` (and a subtitle), add its commands to `lessons/guide.js`, and update the counts in the README. The tests tell you if something is inconsistent.
+
+## Sandbox: engine, presets and challenges
+
+- **A new git command:** add a function to `engine/git/commands.js` that returns `ok(lines, info)` or `fail(err, why)` (put the plain-English explanation in `why`), register it in the `TABLE` and `SUBCOMMANDS`, give it a safety label in `riskOf` (`engine/git/shell.js`), and add tests to `tests/engine.test.mjs`, including the error cases.
+- **A starting repo:** add a script of commands to `lessons/presets.js` and a label. A test runs every script and fails on any error.
+- **A challenge:** add an entry to `lessons/challenges.js` with a goal, a preset, exactly three progressive hints (no single hint may give the whole answer), a `solution` (only used by tests) and a `check(repo)` that returns the list of unmet requirements. Check the final repo state, never the commands typed. The tests prove the challenge is unsolved at the start and solved by its solution.
 
 ## Add finder phrasings
 

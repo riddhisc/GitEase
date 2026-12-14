@@ -8,3 +8,7 @@ const tag=(list,group)=>list.map(l=>(l.group=group,l));
 
 export const LESSONS=[...tag(basics,'Git basics'),...tag(github,'GitHub & deployment'),...tag(tools,'Workflow tools')];
 LESSONS.forEach((l,i)=>{l.sub=SUBTITLES[i]});
+
+// Lessons that end with a "Try this in the Sandbox" button, and the starting repo they open.
+const TRY={branching:'basic','merge-vs-rebase':'feature',stash:'dirty','reset-vs-revert':'bad-commit','cherry-pick':'feature2','push-and-pr':'remote-ahead'};
+LESSONS.forEach(l=>{if(TRY[l.id])l.sandbox=TRY[l.id]});

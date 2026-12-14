@@ -1,7 +1,7 @@
 // Top navigation between the five sections.
 import {$} from './dom.js';
 import {stop} from './player.js';
-const VIEWS=[['learn','Learn','🎓'],['finder','Finder','🔎'],['commands','Commands','📖'],['examples','Examples','🧪'],['cheat','Cheat sheet','📋']];
+const VIEWS=[['learn','Learn','🎓'],['sandbox','Sandbox','⌨️'],['finder','Finder','🔎'],['commands','Commands','📖'],['examples','Examples','🧪'],['cheat','Cheat sheet','📋']];
 
 export function renderNav(){
  $('nav').innerHTML=VIEWS.map(v=>`<button data-v="${v[0]}"><i>${v[2]}</i><span>${v[1]}</span></button>`).join('');

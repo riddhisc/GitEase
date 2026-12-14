@@ -5,6 +5,7 @@ import {renderScene,resetScene} from '../engine/render.js';
 import {markDone,refreshProgress} from './progress.js';
 
 let cur,idx=0,timer=null,playing=false;
+export const current=()=>cur;
 
 function buildDots(){$('dots').innerHTML=cur.steps.map((_,j)=>`<button aria-label="Go to step ${j+1}"></button>`).join('');document.querySelectorAll('#dots button').forEach((d,j)=>d.onclick=()=>{stop();show(j)})}
 
@@ -30,6 +31,7 @@ export function load(id){stop();cur=LESSONS.find(l=>l.id==id)||LESSONS[0];resetS
  $('file').textContent=cur.file;$('cmd').textContent=cur.cmd;$('title').textContent=cur.n+'. '+cur.title;
  $('code').innerHTML=cur.lines.map((s,i)=>`<div class="ln"><b>${i+1}</b><span>${hl(s)}</span></div>`).join('');
  $('when').textContent=cur.when;$('mist').textContent=cur.mist;buildDots();buildQuiz();refreshProgress();$('svg').setAttribute('viewBox',cur.vb||'0 0 300 300');
+ $('trywrap').hidden=!cur.sandbox;
  document.querySelectorAll('#gd details').forEach(d=>d.open=d.dataset.l==cur.id);
  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.id==cur.id));
  show(0);if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setTimeout(()=>{if(!playing&&idx==0)play()},500)}

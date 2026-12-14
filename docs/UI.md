@@ -222,3 +222,15 @@ What is in place: real buttons for every action, `aria-current` on the active se
 - Focus rings rely on the browser default outside the inputs; a styled focus ring would match the theme.
 - No dedicated print stylesheet, so printing uses the screen layout.
 - No tablet-specific layout; tablets use the desktop or phone layout depending on width.
+
+## 14. Sandbox (Phase 2)
+
+![The Sandbox](screenshots/sandbox.png)
+
+A new top-level section next to Learn, using the same split as the lessons: a **terminal on the left** and a **live commit graph on the right**; on a phone they stack.
+
+- **Challenge bar** above the terminal: a scenario picker (Free play, then challenges grouped Beginner, Intermediate, Advanced), the goal, **Check my repo**, a hint button that reveals three hints one at a time, and **Reset**. A solved challenge gets a check mark in the picker.
+- **Terminal** reuses the dark panel and traffic-light bar of the lesson player. Each command is followed by a safety badge (Safe in green, Rewrites history in amber, Destructive in red, same as the Finder). Errors are red, followed by an amber "What this means" note; friendly explanations are blue. Tab completes, the up arrow repeats.
+- **Graph** is drawn by the same renderer as the lessons, so commits grow in, branch labels slide and the commit HEAD is on gets the yellow ring. `main` always runs along the top row. Commits that only the reflog remembers (for example after a hard reset) stay visible but faded, like the "dropped" commits in the lessons. Tags are amber pills and remote branches grey pills.
+- **Status line** under the graph: current branch, staged, changed and untracked counts, conflicts, stash size, and any merge or rebase in progress.
+- **Lessons** with a matching starting repo end with a **Try this in the Sandbox** button.

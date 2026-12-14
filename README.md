@@ -11,6 +11,8 @@ An interactive Git and GitHub teacher that runs entirely in your browser. No ins
 
 ![GitEase lesson player in light theme](docs/screenshots/learn-light.png)
 
+![The Sandbox: a terminal and a live commit graph](docs/screenshots/sandbox.png)
+
 **UI documentation:** [docs/UI.md](docs/UI.md) covers the lo-fi wireframes, hi-fi screens, colour palette, typography, components and accessibility.
 
 ## What is inside
@@ -38,6 +40,7 @@ Each lesson is a short "video-style" walkthrough: the script on the left with th
 Every lesson ends with a quick-check question. Correct answers tick the lesson off and fill the progress meter.
 
 ### Learning tools
+- **Sandbox:** a practice repository inside your browser. Type real Git commands (`init`, `status`, `add`, `commit`, `log`, `branch`, `switch`, `checkout`, `merge`, `rebase`, `stash`, `reset`, `revert`, `cherry-pick`, `restore`, `reflog`, `tag`, plus a simulated remote) and watch the commit graph animate after every command. Each command gets a safety badge (Safe, Rewrites history, Destructive), errors are explained in plain English, and Tab completes. There are 10 starting repos for free play and 11 challenges grouped by difficulty, each with a goal, three progressive hints, a Reset button and a "Check my repo" button that checks the final state of your repo, not the commands you typed, so any valid solution passes. Lessons with a matching starting repo have a "Try this in the Sandbox" button.
 - **Finder ("Which command do I need?"):** describe a problem in your own words, such as "I need my old repo back", and get up to three possible answers with the command, a plain-English explanation, a safety badge (Safe, Rewrites history, Destructive) and what happens if you get it wrong. It covers about 64 common problems and understands everyday wording and small typos. It is rule-based (keywords, synonyms and fuzzy matching), not AI, so it works offline.
 - **Every command, with a real example:** 31 commands and workflow tasks. For each one: an example in a small shop-website project, what happens if you skip it, what happens if you do it wrong, and how to fix it. It has a live filter.
 - **Worked examples:** 6 step-by-step situations (start and share a project, build a feature safely, a hotfix mid-work, undo a mistake, pull before you push, ship a change as a patch).
@@ -45,7 +48,7 @@ Every lesson ends with a quick-check question. Correct answers tick the lesson o
 - **Glossary** of the terms used.
 
 ### Interface
-- App-style layout: top navigation (Learn, Finder, Commands, Examples, Cheat sheet) with a lesson sidebar.
+- App-style layout: top navigation (Learn, Sandbox, Finder, Commands, Examples, Cheat sheet) with a lesson sidebar.
 - **Watch full screen:** stretches a lesson to fill the whole screen, like a video. It becomes a tall reel shape on phones, loops, and hides its controls when idle.
 - Light and dark themes with a toggle (follows your system setting the first time).
 - Bottom tab bar on phones.
@@ -75,9 +78,10 @@ Uses Node's built-in test runner (Node 18 or newer, nothing to install). The tes
 ```
 index.html      page markup, metadata and the entry script
 styles.css      all styling (light and dark themes, full screen, phone layout)
-lessons/        lesson, guide, example and cheat-sheet content as plain data
+lessons/        lesson, guide, example and cheat-sheet content, Sandbox starting repos and challenges, all plain data
 finder/         the finder's knowledge base and matcher (no DOM)
 engine/         scene helpers and the renderer that draws each step
+engine/git/     the mini Git engine: repository model, commands, terminal shell, commit-graph layout (no DOM)
 ui/             player, tabs, finder screen, theme, full screen, keyboard
 tests/          node --test suites
 docs/           UI documentation, wireframes, screenshots
@@ -89,6 +93,7 @@ assets/         social image, touch icon, demo GIF
 
 - **Lessons are data.** A lesson is an object with a script (`lines`), a list of `steps`, a quick-check question and short text. Each step names the line to highlight, a caption and a scene. See [CONTRIBUTING.md](CONTRIBUTING.md) for the format.
 - **Scenes** are one of three kinds: a commit diagram drawn from small items (commits, edges, branch pills, labels) that animate between steps; a two-box view (for example working tree and stash, or your computer and GitHub); or a pipeline of job cards (waiting, running, passed, failed, skipped) used for CI and deployment.
+- **The Sandbox engine** (`engine/git/`) keeps a repository as plain data (commits with full snapshots, branches, tags, HEAD, staging area, stash, reflog, a simulated remote). Each command is a function that returns output, an error with a plain-English explanation, and a safety label. Merges use a line-based three-way merge, so conflicts and rebases behave like the real thing. The commit graph is computed from the repo and drawn by the same renderer as the lessons.
 - **The finder** turns your sentence into stems (with a synonym table and typo tolerance) and scores it against keyword phrases for each problem.
 - **Saved in your browser** (`localStorage`): your theme and which quick checks you passed. Nothing is sent anywhere.
 
@@ -103,12 +108,13 @@ It also works on Vercel or Netlify: import the repository and leave the build co
 ## Limits
 
 - Everything is simulated; no real Git runs. Diagrams are simplified.
+- The Sandbox covers the commands above. It does not support `rebase -i`, `clean`, `bisect`, `config`, `clone`, or reverting and cherry-picking merge commits, and the remote is a single simulated one with no other users. Files are plain text in one flat folder.
 - The finder uses built-in rules, so an unusual wording can miss. It then suggests words to try.
 
 ## Roadmap
 
-1. ✅ Foundation: modules, tests, CI, metadata (this release)
-2. Mini Git engine and a sandbox terminal with challenge mode
+1. ✅ Foundation: modules, tests, CI, metadata
+2. ✅ Mini Git engine, Sandbox terminal and challenge mode (this release)
 3. "I messed up" rescue wizard and more lessons (merge conflicts, `.gitignore`, reflog, tags, forks, branch protection, secrets)
 4. Polish: finder feedback, badges, offline PWA, deep links, translations, accessibility pass
 

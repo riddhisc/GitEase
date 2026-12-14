@@ -57,12 +57,31 @@
  <button id="rl">Watch full screen</button>
 </div>
 <div class="hint"><kbd>Space</kbd> play or pause · <kbd>←</kbd> <kbd>→</kbd> step · <kbd>Esc</kbd> leave full screen</div>
+<p class="trysb" id="trywrap" hidden><button class="btn" id="try-sb">Try this in the Sandbox →</button></p>
 <div class="cards">
  <div class="card"><h3>When would I use this?</h3><p id="when"></p></div>
  <div class="card"><h3>Common mistake</h3><p id="mist"></p></div>
  <div class="card"><h3>Quick check</h3><p id="qq"></p><div id="qo"></div><p id="qf" aria-live="polite"></p></div>
 </div>
 </div></div></section>
+<section class="view" id="v-sandbox" hidden><h2>Sandbox</h2>
+<p class="sub">A practice repository inside your browser. Type real Git commands and watch the commit graph react. Nothing you do here can break anything.</p>
+<div class="card sbbar">
+ <div class="sbrow"><label for="sb-pick">Scenario</label><select id="sb-pick"></select><button class="btn" id="sb-reset">Reset</button></div>
+ <p class="sbgoal" id="sb-goal"></p>
+ <div class="sbrow" id="sb-actions" hidden><button class="btn" id="sb-check">Check my repo</button><button class="btn" id="sb-hint">Show a hint</button></div>
+ <ol class="sbhints" id="sb-hints"></ol>
+ <div class="sbresult" id="sb-result" aria-live="polite"></div>
+</div>
+<div class="sbgrid">
+ <div class="term"><div class="termbar"><span class="termdots"></span>terminal</div>
+  <div class="termout" id="sb-out" role="log" aria-live="polite" tabindex="0"></div>
+  <div class="termin"><span class="prompt">$</span><input id="sb-in" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type a command" placeholder="type a command, or help"></div></div>
+ <div class="sbgraph"><div class="termbar">commit graph</div>
+  <svg id="sb-svg" viewBox="0 0 360 220" role="img" aria-label="Live commit graph of your practice repository"><g id="sb-lay"></g></svg>
+  <div class="sbstate" id="sb-state"></div></div>
+</div>
+</section>
 <section class="view" id="v-finder" hidden><h2>Which command do I need?</h2>
 <p class="sub">Describe your problem in your own words, or tap an example. It understands everyday wording and small typos.</p>
 <div class="ask"><input id="q" maxlength="500" placeholder="e.g. I committed to the wrong branch" aria-label="Describe your Git problem"><button class="btn" id="go">Find command</button></div>
@@ -92,7 +111,7 @@
 <dt>reflog</dt><dd>Git’s diary of everywhere HEAD has been. It can rescue “lost” commits.</dd>
 </dl></details></section>
 </main>
-<p class="foot">GitEase is a prototype. Everything here is simulated in your browser; no real Git runs. Diagrams are simplified, and the sandbox terminal, rescue wizard and more lessons are the next phases.</p>
+<p class="foot">GitEase is a prototype. Everything here is simulated in your browser; no real Git runs. Diagrams are simplified. The rescue wizard and more lessons are the next phase.</p>
 <noscript><p style="padding:16px">GitEase needs JavaScript to run its lessons.</p></noscript>
 <script>
 // ES modules are blocked by browsers when a page is opened straight from disk (file://). Say so instead of failing silently.

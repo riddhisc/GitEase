@@ -1,0 +1,67 @@
+// Challenge mode: a goal, a starting repo, progressive hints, and a check on the FINAL repo state
+// (not on which commands were typed), so any valid solution passes.
+// `solution` is never shown to learners; the tests use it to prove every challenge is solvable.
+import {headHash,headTree,ancestors,isAncestor} from '../engine/git/repo.js';
+
+const clean=r=>{const ht=headTree(r),k=new Set([...Object.keys(ht),...Object.keys(r.index)]);for(const p of k)if(ht[p]!==r.index[p]||(p in r.index&&r.work[p]!==r.index[p]))return false;return true};
+const msgsOn=(r,b)=>r.heads[b]?[...ancestors(r,r.heads[b])].map(h=>r.commits[h].msg):[];
+const need=(list,ok,text)=>{if(!ok)list.push(text)};
+
+export const LEVELS=['Beginner','Intermediate','Advanced'];
+export const CHALLENGES=[
+ {id:'first-commit',level:'Beginner',title:'Make your first commit',preset:'empty',
+  goal:'This folder is not a repository yet. Create one, add a file, and commit it.',
+  hints:['Git needs to be switched on for the folder first. There is one command for that.','Create a file with echo "hello" > hello.txt, then stage it with git add.','Save the staged file with git commit -m "your message".'],
+  solution:['git init','echo "hello" > hello.txt','git add .','git commit -m "first commit"'],
+  check:r=>{const m=[];need(m,r.inited,'Turn the folder into a repository (git init).');need(m,Object.keys(r.commits).length>=1,'Make at least one commit.');need(m,Object.keys(headTree(r)).length>=1,'Commit at least one file.');return m}},
+ {id:'tag-release',level:'Beginner',title:'Tag a release',preset:'basic',
+  goal:'Mark the latest commit as version v1.0 so you can always find it.',
+  hints:['A tag is a permanent name for a commit.','The command starts with git tag.','git tag v1.0 names the commit you are on.'],
+  solution:['git tag v1.0'],
+  check:r=>{const m=[];need(m,r.tags['v1.0']!==undefined,'Create a tag called v1.0.');need(m,r.tags['v1.0']===headHash(r),'The tag should point at the latest commit.');return m}},
+ {id:'unstage',level:'Beginner',title:'Unstage a file by mistake',preset:'staged',
+  goal:'notes.txt was staged by mistake. Take it out of the next commit, but keep the file in your folder.',
+  hints:['Look at git status: it tells you how to unstage.','The command is git restore with a flag that means "the staging area".','git restore --staged notes.txt'],
+  solution:['git restore --staged notes.txt'],
+  check:r=>{const m=[];need(m,r.index['notes.txt']===undefined,'notes.txt should not be staged any more.');need(m,r.work['notes.txt']!==undefined,'Keep notes.txt in your folder.');return m}},
+ {id:'branch-and-commit',level:'Beginner',title:'Work on a branch',preset:'basic',
+  goal:'Start a branch called login, make one commit on it, and leave main untouched.',
+  hints:['One command can create a branch and move onto it.','git switch -c login creates and switches. Then change a file and commit as usual.','Create a file, git add it, then git commit -m "add login". Make sure you are on login when you do.'],
+  solution:['git switch -c login','echo "login" > login.txt','git add .','git commit -m "add login"'],
+  check:r=>{const m=[];need(m,!!r.heads.login,'Create a branch called login.');if(r.heads.login){need(m,r.head.branch==='login','Be on the login branch.');need(m,msgsOn(r,'login').length>msgsOn(r,'main').length,'Make a commit on login.')}need(m,msgsOn(r,'main').length===2,'main should still have only its original 2 commits.');return m}},
+ {id:'merge-feature',level:'Intermediate',title:'Merge the feature',preset:'feature',
+  goal:'Bring the feature branch into main, so main has the login page and the footer.',
+  hints:['You merge INTO the branch you are standing on.','Make sure you are on main, then merge feature.','git merge feature'],
+  solution:['git merge feature'],
+  check:r=>{const m=[];need(m,r.head.branch==='main','Be on main.');need(m,!!r.heads.feature&&isAncestor(r,r.heads.feature,r.heads.main),'main should contain the commits from feature.');const t=headTree(r);need(m,t['login.txt']!==undefined&&t['footer.txt']!==undefined,'main should have both login.txt and footer.txt.');return m}},
+ {id:'resolve-conflict',level:'Intermediate',title:'Resolve a merge conflict',preset:'conflict',
+  goal:'Merge feature into main. Both branches changed app.txt: keep BOTH title lines and finish the merge.',
+  hints:['Start the merge. Git will stop and tell you which file clashes.','Open the file with cat app.txt. Replace it with the lines you want, with no <<<<<<< ======= >>>>>>> lines.','Write both lines with echo, then git add app.txt and git commit -m "Merge feature".'],
+  solution:['git merge feature','echo "title: shop (main)" > app.txt','echo "title: shop (feature)" >> app.txt','git add app.txt','git commit -m "Merge feature"'],
+  check:r=>{const m=[],f=r.work['app.txt']||'';need(m,!r.pending,'Finish the merge (git add the file, then git commit).');need(m,!/<<<<<<<|=======|>>>>>>>/.test(f),'Remove the conflict marker lines from app.txt.');need(m,f.includes('title: shop (main)')&&f.includes('title: shop (feature)'),'Keep both title lines in app.txt.');const h=r.commits[headHash(r)];need(m,!!h&&h.parents.length===2,'The latest commit should be the merge commit.');return m}},
+ {id:'stash-switch',level:'Intermediate',title:'Park your work',preset:'dirty',
+  goal:'You are half-way through a change but must fix something on main. Park your work safely and end up on main with a clean folder.',
+  hints:['Switching branches would be blocked or risky with unsaved work. Is there a place to put it aside?','git stash tucks your changes away and cleans the folder.','Stash first, then git switch main.'],
+  solution:['git stash','git switch main'],
+  check:r=>{const m=[];need(m,r.head.branch==='main','Be on main.');need(m,clean(r),'Your folder should match the last commit (no unsaved changes).');need(m,r.stash.length===1,'Your work should be saved on the stash, not thrown away.');return m}},
+ {id:'cherry-pick-fix',level:'Advanced',title:'Copy just the bugfix',preset:'feature2',
+  goal:'main needs the price fix from feature, but NOT the unfinished banner, and without a merge commit.',
+  hints:['You want one commit, not the whole branch.','Run git log feature --oneline to see the commits. The fix is the older one.','git cherry-pick feature~1 copies the commit one before the tip of feature.'],
+  solution:['git cherry-pick feature~1'],
+  check:r=>{const m=[],t=headTree(r);need(m,r.head.branch==='main','Be on main.');need(m,t['price-fix.txt']!==undefined,'main should have the price fix.');need(m,t['banner.txt']===undefined,'main should NOT have the unfinished banner.');const h=r.commits[headHash(r)];need(m,!!h&&h.parents.length===1,'Do not create a merge commit.');return m}},
+ {id:'revert-safely',level:'Advanced',title:'Undo a pushed commit safely',preset:'bad-commit',
+  goal:'The last commit broke checkout and is already pushed. Undo its effect WITHOUT rewriting history.',
+  hints:['Rewriting history is dangerous once others have the commit.','One command adds a new commit that undoes an old one.','git revert HEAD'],
+  solution:['git revert HEAD'],
+  check:r=>{const m=[];const h=r.commits[headHash(r)];need(m,!!h&&/^Revert/.test(h.msg),'Add a revert commit on top.');need(m,headTree(r)['readme.txt']==='hello\nline 2','readme.txt should be back to how it was before the bad commit.');need(m,msgsOn(r,'main').includes('broken checkout'),'The bad commit must stay in history (do not reset).');return m}},
+ {id:'rescue-lost',level:'Advanced',title:'Rescue a lost commit',preset:'lost',
+  goal:'A hard reset made the "important work" commit disappear. Get important.txt back on main.',
+  hints:['Git remembers where HEAD has been, even after a reset.','git reflog lists those places.','Find the line before the reset, then git reset --hard HEAD@{1} (or the hash shown).'],
+  solution:['git reset --hard HEAD@{1}'],
+  check:r=>{const m=[];need(m,r.head.branch==='main','Be on main.');need(m,headTree(r)['important.txt']!==undefined,'important.txt should be committed on main again.');return m}},
+ {id:'rebase-straight',level:'Advanced',title:'Make a straight line',preset:'feature',
+  goal:'Make feature sit on top of main so history is one straight line, with no merge commit.',
+  hints:['Merging would add a merge commit. There is another way to combine.','Switch to feature, then rebase it onto main.','Rebase moves your commits on top of another branch: git rebase main, run while you are on feature.'],
+  solution:['git switch feature','git rebase main'],
+  check:r=>{const m=[];need(m,!!r.heads.feature&&isAncestor(r,r.heads.main,r.heads.feature),'feature should be built on top of main.');need(m,!!r.heads.feature&&r.commits[r.heads.feature].parents.length===1,'feature should not end in a merge commit.');need(m,r.commits[r.heads.main].msg==='add footer','main should be unchanged.');return m}},
+];
