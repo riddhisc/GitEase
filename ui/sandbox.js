@@ -94,5 +94,5 @@ export function initSandbox(){
 
 // Open the Sandbox with a starting repo (used by the "Try this in the Sandbox" button on lessons).
 export function openSandbox(preset){
-  view('sandbox');loadScenario('free:'+preset);$('sb-in').focus();
+  view('sandbox');loadScenario(preset.includes(':')?preset:'free:'+preset);$('sb-in').focus();
 }

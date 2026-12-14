@@ -228,3 +228,40 @@ table{border-radius:14px;box-shadow:var(--shadow);overflow:hidden}th{font-size:1
 .trysb{text-align:center;margin:12px 0 0}
 body.reel .trysb{display:none}
 @media (max-width:860px){.sbgrid{grid-template-columns:1fr}.term,.sbgraph{min-height:340px}}
+
+/* ---- Phase 3: rescue wizard, richer quick checks, collapsible groups ---- */
+.rescue{border:1px solid #f59e0b;background:rgba(245,158,11,.14);color:var(--fg);border-radius:999px;padding:7px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.rescue:hover{background:rgba(245,158,11,.3)}
+dialog{border:1px solid var(--bd);border-radius:18px;background:var(--card);color:var(--fg);padding:0;width:min(680px,calc(100vw - 24px));max-height:calc(100vh - 32px);box-shadow:0 30px 80px rgba(0,0,0,.45)}
+dialog::backdrop{background:rgba(5,8,15,.6);backdrop-filter:blur(3px)}
+.dlg{padding:20px 22px}.dlghead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.dlghead h2{margin:0 0 8px}
+.dlgfoot{display:flex;gap:8px;margin-top:16px}
+.rsopt{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;border-radius:12px}
+.rssteps{list-style:none;margin:12px 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.rssteps li{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:10px 12px}
+.rssteps code{display:block;background:#0d1117;color:#d6dde8;padding:8px 10px;border-radius:8px;margin-bottom:6px;white-space:pre-wrap;word-break:break-word}
+.rssteps .btn{margin-top:6px;padding:4px 12px;font-size:13px}.rssteps .bd{display:inline-block;margin-right:8px}
+.rswarn{background:rgba(245,158,11,.14);border-left:4px solid #f59e0b;padding:10px 12px;border-radius:8px}.rsalt{color:var(--mut)}
+.rslinks{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.review{width:100%;margin-bottom:10px}
+.cards .card:nth-child(3){grid-column:1/-1}
+.ordpick{margin:8px 0;padding-left:24px}.ordchips,.ordbar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;text-align:left}
+.spot{display:flex;flex-direction:column;gap:2px;margin:8px 0;background:#0d1117;border-radius:10px;padding:8px;overflow-x:auto}
+.spotline{background:transparent;border:1px solid transparent;color:#d6dde8;font:13px ui-monospace,Menlo,Consolas,monospace;text-align:left;padding:5px 8px;border-radius:6px;cursor:pointer;white-space:pre}
+.spotline:hover{background:rgba(255,255,255,.08)}.spotline.good{background:rgba(34,197,94,.2);border-color:#22c55e}.spotline.bad{background:rgba(239,68,68,.2);border-color:#ef4444}
+.thumb svg{width:100%;height:auto;max-height:160px;background:#0d1117;border-radius:10px;display:block}
+.predbefore{max-width:260px;margin:6px 0}.predask{margin:8px 0}.predopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.predopt{border:2px solid var(--bd);background:var(--card);color:var(--fg);border-radius:12px;padding:8px;cursor:pointer;font:600 14px system-ui,sans-serif;display:flex;flex-direction:column;gap:6px;text-align:left;transition:border-color .2s}
+.predopt:hover{border-color:var(--ac)}.predopt.good{border-color:#22c55e}.predopt.bad{border-color:#ef4444}
+#qn{font-weight:400;color:var(--mut);text-transform:none;letter-spacing:0}
+@media (min-width:861px){
+  .learn .tabs button.grp{display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:8px;width:100%;background:none;border:0;box-shadow:none;border-radius:8px;padding:8px 6px 4px;text-transform:uppercase;font-size:11px;letter-spacing:.08em;color:var(--mut);cursor:pointer}
+  .learn .tabs button.grp:hover{transform:none;color:var(--fg)}
+  .grp .chev{width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .2s;margin-right:4px}
+  .grp.closed .chev{transform:rotate(-45deg)}
+  .grp.closed+.grpbody{display:none}
+  .grpbody{display:flex;flex-direction:column;gap:8px}
+}
+@media (max-width:860px){.grpbody{display:contents}.learn .tabs .grp{display:none}.rescue span{display:none}.rescue{padding:7px 10px}}
+body.reel .rescue,body.reel .review{display:none}

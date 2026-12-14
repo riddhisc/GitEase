@@ -27,6 +27,7 @@ export function riskOf(r,argv){
     case 'restore':return (has('--staged')||has('-S'))&&!has('--worktree')&&!has('-W')?'Safe':'Destructive';
     case 'checkout':return has('--')||pos[0]==='.'?'Destructive':'Safe';
     case 'branch':return has('-D')?'Destructive':'Safe';
+    case 'rm':return has('--cached')?'Safe':'Destructive';
     case 'stash':return pos[0]==='drop'||pos[0]==='clear'?'Destructive':'Safe';
     case 'rebase':return has('--abort')?'Safe':'Rewrites history';
     case 'commit':return has('--amend')?'Rewrites history':'Safe';
@@ -83,7 +84,7 @@ export function completions(repo,line){
   else if(prev[0]==='git'){
     const sub=prev[1];
     if(['switch','checkout','merge','rebase','cherry-pick','revert','reset','log','show','tag','branch','diff','push','pull','fetch'].includes(sub))c.push(...refs);
-    if(['add','restore','checkout','reset','diff','commit'].includes(sub))c.push(...files);
+    if(['add','restore','checkout','reset','diff','commit','rm'].includes(sub))c.push(...files);
     if(sub==='remote')c.push('add','remove','-v');
     if(sub==='stash')c.push('list','pop','apply','drop','clear','push');
   }else if(['cat','rm','touch','mv'].includes(prev[0]))c=files;

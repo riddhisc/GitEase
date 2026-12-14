@@ -38,5 +38,12 @@ test('nothing typed returns null; gibberish returns an empty list',()=>{assert.e
 test('returns at most three answers, best first',()=>{const r=search('i need my old repo back');assert.ok(r.length<=3);for(let i=1;i<r.length;i++)assert.ok(r[i-1].score>=r[i].score)});
 test('near() allows one typo only on longer words',()=>{assert.ok(near('branch','barnch'));assert.ok(near('commit','comit'));assert.ok(!near('add','and'));assert.ok(!near('branch','merge'))});
 
+test('Phase 3 phrasings: protected branch, forks, leaked keys, tags',()=>{
+  assert.equal(top('my push was rejected: protected branch'),'git switch -c my-change');
+  assert.equal(top('how do I fork a repo'),'git remote add upstream <original-url>');
+  assert.equal(top('I pushed my api key to github'),'# 1. revoke the key on the service and make a new one');
+  assert.equal(top('how do I push a tag'),'git push origin v1.0');
+});
+
 // Known gap, kept visible instead of hidden: the specific "patch does not apply" answer ties with the general patch answer.
 test('"patch does not apply" ranks the troubleshooting answer first',{todo:'ties with the general patch intent; fix planned for Phase 4'},()=>assert.equal(top('patch does not apply'),'git apply --check fix.patch'));

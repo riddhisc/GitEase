@@ -9,6 +9,7 @@ import {CHEATSHEET} from '../lessons/cheatsheet.js';
 import {INTENTS} from '../finder/intents.js';
 import {CHALLENGES} from '../lessons/challenges.js';
 import {PRESET_LABELS} from '../lessons/presets.js';
+import {FIXES} from '../lessons/rescue.js';
 
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const readme=read('README.md'),html=read('index.html');
@@ -22,6 +23,8 @@ test('README numbers match the real data',()=>{
   assert.equal(n(/(\d+) commands with safety badges/),CHEATSHEET.length);
   assert.equal(n(/(\d+) challenges/),CHALLENGES.length);
   assert.equal(n(/(\d+) starting repos/),Object.keys(PRESET_LABELS).length);
+  assert.equal(n(/(\d+) quick-check questions/),LESSONS.reduce((a,l)=>a+l.quiz.length,0));
+  assert.equal(n(/covers (\d+) situations/),Object.keys(FIXES).length);
 });
 
 test('page description and metadata are present and agree with the lesson count',()=>{

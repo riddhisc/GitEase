@@ -1,7 +1,7 @@
 // Workflow tools: lesson 11 (share changes as a patch).
 
 const HP=['patch file','your repo'];
-export const tools=[{id:'patches',n:11,file:'apply_patch.sh',cmd:'git diff / git apply',title:'Share Changes as a Patch',lines:['git diff > fix.patch','git apply --check fix.patch','git apply --cached fix.patch','git commit -m "Apply fix"','git checkout -- index.html','git push'],
+export const tools=[{id:'patches',file:'apply_patch.sh',cmd:'git diff / git apply',title:'Share Changes as a Patch',lines:['git diff > fix.patch','git apply --check fix.patch','git apply --cached fix.patch','git commit -m "Apply fix"','git checkout -- index.html','git push'],
  steps:[{l:-1,c:'you changed index.html, but no patch exists yet',h:HP,e:['no patch yet','clean'],m:'\u25cf',b:[[],['index.html (edited)']]},
  {l:0,c:'git diff writes your changes into one small patch file',h:HP,m:'\u25cf',b:[['fix.patch: +3 \u22121 in index.html'],['index.html (edited)']]},
  {l:1,c:'--check is a dry run: it tests the patch and changes nothing',h:HP,m:'\u25cf',b:[['fix.patch: +3 \u22121 in index.html'],['index.html (edited)']]},

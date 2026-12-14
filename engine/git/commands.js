@@ -1,7 +1,7 @@
 // The git commands of the mini engine. Each command takes (repo, argv) and returns
 //   {out:[lines], err?:string, why?:string, info?:string}
 // err = what real Git prints for a failure, why = a plain-English explanation, info = a friendly note on success.
-import {short,addCommit,headHash,treeOf,headTree,setHead,logHead,ancestors,isAncestor,mergeBase,resolve,subject} from './repo.js';
+import {short,addCommit,headHash,treeOf,headTree,setHead,logHead,ancestors,isAncestor,mergeBase,resolve,subject,isIgnored} from './repo.js';
 import {mergeTrees,unified} from './text.js';
 
 const ok=(out=[],info)=>({out:[].concat(out),info});
@@ -9,7 +9,7 @@ const fail=(err,why)=>({out:[],err,why});
 const sorted=o=>Object.keys(o).sort();
 const union=(...os)=>[...new Set(os.flatMap(o=>Object.keys(o)))].sort();
 const plural=(n,w)=>n+' '+w+(n===1?'':'s');
-export const SUBCOMMANDS=['init','status','add','commit','log','diff','show','branch','switch','checkout','merge','rebase','stash','reset','revert','cherry-pick','restore','reflog','tag','remote','push','fetch','pull'];
+export const SUBCOMMANDS=['init','status','add','rm','commit','log','diff','show','branch','switch','checkout','merge','rebase','stash','reset','revert','cherry-pick','restore','reflog','tag','remote','push','fetch','pull'];
 
 // ---- argument parsing: flags (with optional values), positional words, and paths after "--" ----
 function parse(argv,vals=[]){
@@ -48,7 +48,7 @@ function statusData(r){
   const ht=headTree(r),idx=r.index,w=r.work,unm=new Set((r.pending&&r.pending.conflicts)||[]),staged=[],unstaged=[],untracked=[];
   for(const p of union(ht,idx)){if(unm.has(p))continue;const a=ht[p],b=idx[p];if(a===undefined)staged.push(['A',p]);else if(b===undefined)staged.push(['D',p]);else if(a!==b)staged.push(['M',p])}
   for(const p of sorted(idx)){if(unm.has(p))continue;if(w[p]===undefined)unstaged.push(['D',p]);else if(w[p]!==idx[p])unstaged.push(['M',p])}
-  for(const p of sorted(w))if(idx[p]===undefined)untracked.push(p);
+  for(const p of sorted(w))if(idx[p]===undefined&&!isIgnored(r,p))untracked.push(p);
   return {staged,unstaged,untracked,unmerged:[...unm]};
 }
 // Counts for the sandbox status line.
@@ -103,18 +103,27 @@ function status(r,argv){
 function add(r,argv){
   const {pos,paths,flags}=parse(argv),targets=[...pos,...paths];
   if(flags['-A']||flags['--all']||targets.includes('.')||(flags['-u']&&!targets.length)){
-    for(const p of union(r.work,r.index)){if(flags['-u']&&r.index[p]===undefined)continue;if(r.work[p]===undefined)delete r.index[p];else r.index[p]=r.work[p]}
+    for(const p of union(r.work,r.index)){if(flags['-u']&&r.index[p]===undefined)continue;if(r.index[p]===undefined&&isIgnored(r,p)&&!flags['-f'])continue;if(r.work[p]===undefined)delete r.index[p];else r.index[p]=r.work[p]}
     if(r.pending&&r.pending.conflicts)r.pending.conflicts=[];
     return ok([]);
   }
   if(!targets.length)return fail('Nothing specified, nothing added.','Tell Git what to stage, for example `git add notes.txt`, or `git add .` for everything.');
   for(const p of targets){
+    if(r.index[p]===undefined&&r.work[p]!==undefined&&isIgnored(r,p)&&!flags['-f'])return fail('The following paths are ignored by one of your .gitignore files:\n'+p+'\nhint: Use -f if you really want to add it.','Git skips files listed in .gitignore on purpose. If you do want this one tracked, use `git add -f '+p+'`.');
     if(r.work[p]!==undefined)r.index[p]=r.work[p];
     else if(r.index[p]!==undefined)delete r.index[p];
     else return fail("fatal: pathspec '"+p+"' did not match any files",'No file with that name exists. Check the spelling with `ls`.');
     if(r.pending&&r.pending.conflicts)r.pending.conflicts=r.pending.conflicts.filter(x=>x!==p);
   }
   return ok([]);
+}
+// git rm: stop tracking files (and delete them from the folder unless --cached).
+function gitRm(r,argv){
+  const {pos,paths,flags}=parse(argv),files=[...pos,...paths];
+  if(!files.length)return fail('fatal: No pathspec was given. Which files should I remove?','Say which file, for example `git rm --cached .env` to stop tracking it but keep it on disk.');
+  for(const p of files)if(r.index[p]===undefined)return fail("fatal: pathspec '"+p+"' did not match any files",'Git is not tracking that file, so there is nothing to remove. Check `git status`.');
+  for(const p of files){delete r.index[p];if(!flags['--cached'])delete r.work[p]}
+  return ok(files.map(p=>"rm '"+p+"'"),flags['--cached']?'The file is no longer tracked but is still in your folder. Commit to record the change, and add it to .gitignore so it does not come back.':'The file is deleted from your folder and from the next commit.');
 }
 function commit(r,argv){
   const {flags}=parse(argv,['-m','--message']),msg=flags['-m']||flags['--message'];
@@ -332,7 +341,7 @@ function stash(r,argv){
     return ok(['Applied stash@{'+idx+'}'+(sub==='pop'?' and dropped it':'')],'Your parked changes are back in your working folder.');
   }
   const wt={};for(const p of Object.keys(r.index))if(r.work[p]!==undefined)wt[p]=r.work[p];
-  const untracked=flags['-u']||flags['--include-untracked']?Object.fromEntries(Object.entries(r.work).filter(([p])=>r.index[p]===undefined)):{};
+  const untracked=flags['-u']||flags['--include-untracked']?Object.fromEntries(Object.entries(r.work).filter(([p])=>r.index[p]===undefined&&!isIgnored(r,p))):{};
   if(!dirtyPaths(r).length&&!Object.keys(untracked).length)return fail('No local changes to save','Nothing to stash: your tracked files match the last commit. (New untracked files need `git stash -u`.)');
   const hh=headTree(r),base=headHash(r),msg='WIP on '+(r.head.branch||'(no branch)')+': '+short(base)+' '+subj(r,base);
   r.stash.unshift({msg,base,work:{...wt,...untracked},index:{...r.index}});
@@ -430,6 +439,7 @@ function remote(r,argv){
 function push(r,argv){
   const {pos,flags}=parse(argv),force=flags['-f']||flags['--force'],setUp=flags['-u']||flags['--set-upstream'],cur=r.head.branch;
   let rem=pos[0],br=pos[1];
+  if(!rem&&flags['--tags'])rem=(cur&&r.upstream[cur]&&r.upstream[cur].split('/')[0])||'origin';
   if(!rem){
     if(!cur)return fail('fatal: You are not currently on a branch.','Switch to a branch before pushing.');
     if(!r.upstream[cur])return fail('fatal: The current branch '+cur+' has no upstream branch.\nTo push the current branch and set the remote as upstream, use\n\n    git push --set-upstream origin '+cur,'Git does not know which remote branch '+cur+' belongs to. Run the command it suggests once; after that a plain `git push` works.');
@@ -437,6 +447,12 @@ function push(r,argv){
   }
   br=br||cur;
   if(!r.remotes[rem])return fail("fatal: '"+rem+"' does not appear to be a git repository",'There is no remote with that name. Add one with `git remote add origin <url>`.');
+  const tagNames=flags['--tags']?Object.keys(r.tags):(br&&r.tags[br]&&!r.heads[br]?[br]:null);
+  if(tagNames){
+    const rm=r.remotes[rem];rm.tags=rm.tags||{};const L=['To '+rm.url];
+    for(const t of tagNames)if(rm.tags[t]!==r.tags[t]){L.push(' * [new tag]         '+t+' -> '+t);rm.tags[t]=r.tags[t]}
+    return ok(L.length>1?L:['Everything up-to-date'],'Tags are not pushed automatically. Pushing one makes the release name visible on GitHub.');
+  }
   const lh=r.heads[br];
   if(!lh)return fail('error: src refspec '+br+' does not match any','There is no local branch with that name, or it has no commits yet. Check `git branch`: your branch may be called master, not main.');
   const rm=r.remotes[rem],rh=rm.heads[br];
@@ -463,8 +479,8 @@ function pull(r,argv){
 }
 
 function helpCmd(){return ok(['Supported git commands:','  '+SUBCOMMANDS.join(', ')],'Type a command, or press Tab to complete it.')}
-const TABLE={init,status,add,commit,log,diff:diffCmd,show,branch,switch:(r,a)=>switchCmd(r,a,false),checkout:(r,a)=>switchCmd(r,a,true),merge:mergeCmd,rebase,stash,reset,revert:(r,a)=>pickLike(r,'revert',a),'cherry-pick':(r,a)=>pickLike(r,'cherry-pick',a),restore,reflog,tag,remote,push,fetch,pull,help:helpCmd};
-const UNSUPPORTED=['clean','bisect','blame','submodule','worktree','gc','prune','config','clone','mv','rm','grep','archive','am','apply','format-patch','notes'];
+const TABLE={init,status,add,rm:gitRm,commit,log,diff:diffCmd,show,branch,switch:(r,a)=>switchCmd(r,a,false),checkout:(r,a)=>switchCmd(r,a,true),merge:mergeCmd,rebase,stash,reset,revert:(r,a)=>pickLike(r,'revert',a),'cherry-pick':(r,a)=>pickLike(r,'cherry-pick',a),restore,reflog,tag,remote,push,fetch,pull,help:helpCmd};
+const UNSUPPORTED=['clean','bisect','blame','submodule','worktree','gc','prune','config','clone','mv','grep','archive','am','apply','format-patch','notes'];
 
 // Run one git command: git(repo, ['commit','-m','msg']).
 export function git(r,argv){

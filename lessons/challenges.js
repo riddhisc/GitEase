@@ -1,7 +1,7 @@
 // Challenge mode: a goal, a starting repo, progressive hints, and a check on the FINAL repo state
 // (not on which commands were typed), so any valid solution passes.
 // `solution` is never shown to learners; the tests use it to prove every challenge is solvable.
-import {headHash,headTree,ancestors,isAncestor} from '../engine/git/repo.js';
+import {headHash,headTree,ancestors,isAncestor,isIgnored} from '../engine/git/repo.js';
 
 const clean=r=>{const ht=headTree(r),k=new Set([...Object.keys(ht),...Object.keys(r.index)]);for(const p of k)if(ht[p]!==r.index[p]||(p in r.index&&r.work[p]!==r.index[p]))return false;return true};
 const msgsOn=(r,b)=>r.heads[b]?[...ancestors(r,r.heads[b])].map(h=>r.commits[h].msg):[];
@@ -63,5 +63,19 @@ export const CHALLENGES=[
   goal:'Make feature sit on top of main so history is one straight line, with no merge commit.',
   hints:['Merging would add a merge commit. There is another way to combine.','Switch to feature, then rebase it onto main.','Rebase moves your commits on top of another branch: git rebase main, run while you are on feature.'],
   solution:['git switch feature','git rebase main'],
-  check:r=>{const m=[];need(m,!!r.heads.feature&&isAncestor(r,r.heads.main,r.heads.feature),'feature should be built on top of main.');need(m,!!r.heads.feature&&r.commits[r.heads.feature].parents.length===1,'feature should not end in a merge commit.');need(m,r.commits[r.heads.main].msg==='add footer','main should be unchanged.');return m}},
+  check:r=>{const m=[];need(m,!!r.heads.feature&&isAncestor(r,r.heads.main,r.heads.feature),'feature should be built on top of main.');need(m,!!r.heads.feature&&r.commits[r.heads.feature].parents.length===1,'feature should not end in a merge commit.');need(m,r.commits[r.heads.main].msg==='add footer','main should be unchanged.');return m}}, {id:'amend-message',level:'Beginner',title:'Fix a commit message typo',preset:'bad-message',
+  goal:'The last commit message has a typo ("ad lne 3") and has not been pushed. Fix the message without adding a new commit.',
+  hints:['You want to replace the last commit, not add another.','One flag on git commit does that.','git commit --amend -m "your better message"'],
+  solution:['git commit --amend -m "add line 3"'],
+  check:r=>{const m=[],h=r.commits[headHash(r)];need(m,msgsOn(r,'main').length===3,'Keep exactly 3 commits: replace the last one, do not add a new one.');need(m,!!h&&h.msg!=='ad lne 3'&&h.msg.trim().length>=3,'Change the message of the last commit.');return m}},
+ {id:'ignore-files',level:'Intermediate',title:'Ignore files Git should not track',preset:'ignore-demo',
+  goal:'debug.log and .env must never be committed. Make Git ignore both, then commit the .gitignore file.',
+  hints:['Git reads a file named .gitignore for names to skip.','Put one file name per line in .gitignore. echo "name" >> .gitignore adds a line.','Write both names, then git add . and git commit. Check git status: the two files should no longer be listed.'],
+  solution:['echo "debug.log" > .gitignore','echo ".env" >> .gitignore','git add .','git commit -m "Add .gitignore"'],
+  check:r=>{const m=[],t=headTree(r);need(m,isIgnored(r,'debug.log')&&isIgnored(r,'.env'),'Add .gitignore rules that cover debug.log and .env.');need(m,t['.gitignore']!==undefined,'Commit the .gitignore file.');need(m,t['debug.log']===undefined&&t['.env']===undefined,'debug.log and .env must not be committed.');return m}},
+ {id:'detached-rescue',level:'Intermediate',title:'Save commits made on a detached HEAD',preset:'detached',
+  goal:'You made a commit while HEAD was detached, so no branch holds it. Put it on a new branch called experiment.',
+  hints:['A commit that no branch points at can be lost when you switch away.','Create a branch right where you are standing.','git switch -c experiment'],
+  solution:['git switch -c experiment'],
+  check:r=>{const m=[];need(m,!!r.heads.experiment,'Create a branch called experiment.');need(m,!!r.heads.experiment&&r.commits[r.heads.experiment].tree['exp.txt']!==undefined,'experiment should contain the commit with exp.txt.');return m}},
 ];

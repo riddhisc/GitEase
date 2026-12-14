@@ -38,7 +38,7 @@ Data modules must stay DOM-free so they can be tested in Node. A test enforces t
 A lesson is an object in `lessons/basics.js`, `github.js` or `tools.js`:
 
 ```js
-{id:'my-lesson',n:12,file:'my_lesson.sh',cmd:'git something',title:'My Lesson',
+{id:'my-lesson',file:'my_lesson.sh',cmd:'git something',title:'My Lesson',
  lines:['git something','git something --else'],          // the script shown on the left
  steps:[{l:-1,c:'caption before anything runs',s:[...]},    // l = line to highlight (-1 = none)
         {l:0,c:'what the first command did',s:[...]}],
@@ -52,13 +52,18 @@ Each step has a caption `c`, a script line `l`, and exactly one scene:
 - `b` (with `h` headings): two boxes, for example `[['app.py'],[]]` for working tree and stash
 - `p` (with `t` trigger text): job cards `[name, state, detail]` where state is `ok`, `bad`, `run`, `skip` or `wait`
 
-Then add the lesson to the list in `lessons/index.js` (and a subtitle), add its commands to `lessons/guide.js`, and update the counts in the README. The tests tell you if something is inconsistent.
+Lessons are numbered automatically from their position. Add the lesson to a file in `lessons/` and to the group list (`LAYOUT`) and subtitle list (`SUBS`) in `lessons/index.js`, add its commands to `lessons/guide.js`, and update the counts in the README. The tests tell you if something is inconsistent.
 
 ## Sandbox: engine, presets and challenges
 
 - **A new git command:** add a function to `engine/git/commands.js` that returns `ok(lines, info)` or `fail(err, why)` (put the plain-English explanation in `why`), register it in the `TABLE` and `SUBCOMMANDS`, give it a safety label in `riskOf` (`engine/git/shell.js`), and add tests to `tests/engine.test.mjs`, including the error cases.
 - **A starting repo:** add a script of commands to `lessons/presets.js` and a label. A test runs every script and fails on any error.
 - **A challenge:** add an entry to `lessons/challenges.js` with a goal, a preset, exactly three progressive hints (no single hint may give the whole answer), a `solution` (only used by tests) and a `check(repo)` that returns the list of unmet requirements. Check the final repo state, never the commands typed. The tests prove the challenge is unsolved at the start and solved by its solution.
+
+## Quick checks and the rescue wizard
+
+- **Quick checks:** a lesson's first question lives with the lesson (`q`). More go in `lessons/quizzes.js` by lesson id: `order` (put the steps in order), `spot` (click the line with the mistake) or `predict` (name a starting repo, the command, and wrong commands as decoys; the option graphs are drawn by the engine, and a test checks they all look different).
+- **Rescue wizard:** `lessons/rescue.js` holds the question tree (`QUESTIONS`) and the advice (`FIXES`). Every fix needs a `rehearse` block: a starting repo, the commands, and a `verify` function. The tests run it in the Sandbox engine, check that the repo is broken before and fixed after, and check each safety label against the engine's own.
 
 ## Add finder phrasings
 

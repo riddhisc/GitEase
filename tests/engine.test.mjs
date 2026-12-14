@@ -214,3 +214,27 @@ test('graph: main stays on the top row, branches get their own rows below it',()
   const mainRow=y(r.heads.main);assert.equal(y(resolve(r,'main~1')),mainRow);assert.equal(y(resolve(r,'main~2')),mainRow);
   assert.ok(y(r.heads.feature)>mainRow,'feature is drawn below main');
 });
+
+test('.gitignore hides untracked files from status and add, but explicit add and -f still work',()=>{
+  const r=R(...base,'echo noise > debug.log','echo "SECRET=1" > .env','echo "*.log" > .gitignore');
+  assert.ok(!text(run(r,'git status')).includes('debug.log'));assert.match(text(run(r,'git status')),/\.env/);
+  run(r,'echo ".env" >> .gitignore');run(r,'git add .');assert.equal(r.index['debug.log'],undefined);assert.equal(r.index['.env'],undefined);assert.ok(r.index['.gitignore']!==undefined);
+  const e=run(r,'git add debug.log');assert.match(e.err,/ignored by one of your .gitignore/);assert.match(e.why,/-f/);
+  assert.equal(run(r,'git add -f debug.log').err,undefined);assert.ok(r.index['debug.log']!==undefined);
+  run(r,'echo more >> debug.log');assert.match(text(run(r,'git status')),/modified:   debug.log/);   // tracked files are never ignored
+});
+test('.gitignore patterns: folder/, leading slash, comments, wildcards',()=>{
+  const r=R('git init','echo "# comment\nbuild/\n/secret.txt\ntemp?.txt" > .gitignore','echo a > build/out.js','echo b > secret.txt','echo c > sub/secret.txt','echo d > temp1.txt','echo e > keep.txt');
+  const s=text(run(r,'git status'));assert.ok(!s.includes('build/out.js')&&!/\tsecret.txt/.test(s)&&!s.includes('temp1.txt'));assert.match(s,/sub\/secret.txt/);assert.match(s,/keep.txt/);
+});
+test('git rm: --cached keeps the file, plain rm deletes it, untracked files are refused with an explanation',()=>{
+  let r=R(...base);const a=run(r,'git rm --cached a.txt');assert.match(a.out[0],/rm 'a.txt'/);assert.equal(r.index['a.txt'],undefined);assert.equal(r.work['a.txt'],'one\ntwo');assert.match(text(run(r,'git status')),/deleted:    a.txt[\s\S]*Untracked[\s\S]*a.txt/);
+  r=R(...base);run(r,'git rm a.txt');assert.equal(r.work['a.txt'],undefined);
+  r=R(...base,'echo x > x.txt');const e=run(r,'git rm x.txt');assert.match(e.err,/did not match/);assert.match(e.why,/not tracking/);
+  assert.equal(riskOf(r,['rm','--cached','a.txt']),'Safe');assert.equal(riskOf(r,['rm','a.txt']),'Destructive');
+});
+test('push tags: needs the remote, pushes one tag or all, repeat is up to date',()=>{
+  const r=R(...base,'git remote add origin https://example.com/s.git','git push -u origin main','git tag v1.0','git tag v1.1');
+  assert.match(run(r,'git push origin v1.0').out.join(' '),/new tag.*v1.0/);assert.equal(r.remotes.origin.tags['v1.0'],r.tags['v1.0']);assert.equal(r.remotes.origin.tags['v1.1'],undefined);
+  assert.match(run(r,'git push --tags').out.join(' '),/v1.1/);assert.match(run(r,'git push --tags').out[0],/up-to-date/);
+});

@@ -2,15 +2,13 @@
 import {$,hl,copy} from './dom.js';
 import {LESSONS} from '../lessons/index.js';
 import {renderScene,resetScene} from '../engine/render.js';
-import {markDone,refreshProgress} from './progress.js';
+import {refreshProgress} from './progress.js';
+import {startLessonQuiz} from './quiz.js';
 
 let cur,idx=0,timer=null,playing=false;
 export const current=()=>cur;
 
 function buildDots(){$('dots').innerHTML=cur.steps.map((_,j)=>`<button aria-label="Go to step ${j+1}"></button>`).join('');document.querySelectorAll('#dots button').forEach((d,j)=>d.onclick=()=>{stop();show(j)})}
-
-function buildQuiz(){const q=cur.q;$('qq').textContent=q[0];$('qf').textContent='';$('qf').className='';$('qo').textContent='';
- q[1].forEach((t,i)=>{const b=document.createElement('button');b.className='btn';b.textContent=t;b.onclick=()=>{const ok=i==q[2];[...$('qo').children].forEach(x=>x.classList.remove('good','bad'));b.classList.add(ok?'good':'bad');$('qf').textContent=(ok?'Correct. ':'Not quite. ')+q[3];$('qf').className=ok?'ok':'bad';if(ok)markDone(cur.id)};$('qo').append(b)})}
 
 // Go to step i: highlight its script line, set the caption, draw its scene.
 export function show(i){idx=Math.max(0,Math.min(cur.steps.length-1,i));const s=cur.steps[idx];
@@ -30,10 +28,11 @@ export const restart=()=>{stop();show(0);play()};
 export function load(id){stop();cur=LESSONS.find(l=>l.id==id)||LESSONS[0];resetScene();
  $('file').textContent=cur.file;$('cmd').textContent=cur.cmd;$('title').textContent=cur.n+'. '+cur.title;
  $('code').innerHTML=cur.lines.map((s,i)=>`<div class="ln"><b>${i+1}</b><span>${hl(s)}</span></div>`).join('');
- $('when').textContent=cur.when;$('mist').textContent=cur.mist;buildDots();buildQuiz();refreshProgress();$('svg').setAttribute('viewBox',cur.vb||'0 0 300 300');
+ $('when').textContent=cur.when;$('mist').textContent=cur.mist;buildDots();startLessonQuiz(cur);refreshProgress();$('svg').setAttribute('viewBox',cur.vb||'0 0 300 300');
  $('trywrap').hidden=!cur.sandbox;
  document.querySelectorAll('#gd details').forEach(d=>d.open=d.dataset.l==cur.id);
- document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.id==cur.id));
+ document.querySelectorAll('#tabs button[data-id]').forEach(b=>b.setAttribute('aria-current',b.dataset.id==cur.id));
+ document.dispatchEvent(new CustomEvent('lesson-loaded',{detail:cur.id}));
  show(0);if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setTimeout(()=>{if(!playing&&idx==0)play()},500)}
 
 export function bindPlayerControls(){

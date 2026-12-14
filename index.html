@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>GitEase – Learn Git and GitHub, without the fear</title>
-<meta name="description" content="Interactive Git and GitHub teacher that runs in your browser: 11 animated lessons (branching, merge vs rebase, stash, pull requests, CI, GitHub Actions, Pages deployment), a “which command do I need?” finder and real project examples. No install, no account.">
+<meta name="description" content="Interactive Git and GitHub teacher that runs in your browser: 19 animated lessons (branching, merge vs rebase, stash, pull requests, CI, GitHub Actions, Pages deployment), a “which command do I need?” finder and real project examples. No install, no account.">
 <meta name="author" content="riddhisc">
 <link rel="canonical" href="https://riddhisc.github.io/GitEase/">
 <meta name="theme-color" content="#f4f6fb" media="(prefers-color-scheme: light)">
@@ -29,10 +29,11 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header class="top"><div class="brand"><span class="logo">🌿</span><b>GitEase</b><small>Git, without the fear</small></div><nav class="nav" id="nav"></nav><div class="prog" id="prog" title="Lessons whose quick check you answered correctly"></div><button class="ibtn" id="th" aria-label="Switch between light and dark theme"></button></header>
+<header class="top"><div class="brand"><span class="logo">🌿</span><b>GitEase</b><small>Git, without the fear</small></div><nav class="nav" id="nav"></nav><button class="rescue" id="rescue-btn" aria-haspopup="dialog">🆘 <span>I messed up</span></button>
+<div class="prog" id="prog" title="Lessons whose quick check you answered correctly"></div><button class="ibtn" id="th" aria-label="Switch between light and dark theme"></button></header>
 <main class="app">
 <section class="view" id="v-learn"><div class="learn">
-<aside><div class="tabs" id="tabs" role="tablist"></div></aside>
+<aside><button class="btn review" id="review-btn" hidden>Review missed questions (<span id="review-n">0</span>)</button><div class="tabs" id="tabs" role="tablist"></div></aside>
 <div class="stage">
 <div class="panel" id="panel">
  <div class="bar"><span class="dot"></span><span id="file"></span><span class="r"><span id="cmd"></span><span class="pill">Git</span></span></div>
@@ -61,7 +62,7 @@
 <div class="cards">
  <div class="card"><h3>When would I use this?</h3><p id="when"></p></div>
  <div class="card"><h3>Common mistake</h3><p id="mist"></p></div>
- <div class="card"><h3>Quick check</h3><p id="qq"></p><div id="qo"></div><p id="qf" aria-live="polite"></p></div>
+ <div class="card"><h3>Quick check <span id="qn"></span></h3><p id="qq"></p><div id="qo"></div><p id="qf" aria-live="polite"></p><button class="btn" id="qnext" hidden>Next question →</button></div>
 </div>
 </div></div></section>
 <section class="view" id="v-sandbox" hidden><h2>Sandbox</h2>
@@ -112,6 +113,16 @@
 </dl></details></section>
 </main>
 <p class="foot">GitEase is a prototype. Everything here is simulated in your browser; no real Git runs. Diagrams are simplified. The rescue wizard and more lessons are the next phase.</p>
+<dialog id="rescue" aria-labelledby="rs-title"><div class="dlg">
+ <div class="dlghead"><h2 id="rs-title">I messed up: let’s fix it</h2><button class="ibtn" id="rs-close" aria-label="Close">✕</button></div>
+ <div id="rs-body"></div>
+ <div class="dlgfoot"><button class="btn" id="rs-back" hidden>← Back</button><button class="btn" id="rs-restart" hidden>Start over</button></div>
+</div></dialog>
+<dialog id="review" aria-labelledby="rv-title"><div class="dlg">
+ <div class="dlghead"><h2 id="rv-title">Review missed questions</h2><button class="ibtn" id="rv-close" aria-label="Close">✕</button></div>
+ <p class="sub" id="rv-info"></p><h3 id="rv-lesson"></h3><p id="rv-q"></p><div id="rv-o"></div><p id="rv-f" aria-live="polite"></p>
+ <div class="dlgfoot"><button class="btn" id="rv-skip">Skip for now</button><button class="btn" id="rv-next" hidden>Next →</button></div>
+</div></dialog>
 <noscript><p style="padding:16px">GitEase needs JavaScript to run its lessons.</p></noscript>
 <script>
 // ES modules are blocked by browsers when a page is opened straight from disk (file://). Say so instead of failing silently.

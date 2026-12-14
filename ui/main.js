@@ -9,6 +9,8 @@ import {initTheme} from './theme.js';
 import {initWatch} from './watch.js';
 import {initSandbox,openSandbox} from './sandbox.js';
 import {$} from './dom.js';
+import {initRescue} from './rescue.js';
+import {initReview} from './quiz.js';
 
 renderReference();
 renderTabs();bindTabs();
@@ -20,5 +22,7 @@ view('learn');
 initTheme();
 initWatch();
 initSandbox();
+initRescue();
+initReview();
 $('try-sb').onclick=()=>{const c=current();if(c&&c.sandbox)openSandbox(c.sandbox)};
 load(location.hash.slice(1));

@@ -17,34 +17,47 @@ An interactive Git and GitHub teacher that runs entirely in your browser. No ins
 
 ## What is inside
 
-### 11 animated lessons in three tracks
-Each lesson is a short "video-style" walkthrough: the script on the left with the active line highlighted, an animated diagram on the right, a plain-English caption, and clickable step dots.
+### 19 animated lessons in 5 groups
+Each lesson is a short "video-style" walkthrough: the script on the left with the active line highlighted, an animated diagram on the right, a plain-English caption, and clickable step dots. The sidebar groups fold away, and the group you are in stays open.
+
+**Level 0: start here**
+1. Your First Repository
 
 **Git basics**
-1. Branching
-2. Merge vs Rebase
-3. Stash
-4. Reset vs Revert
-5. Cherry-pick
+2. Branching
+3. Merge vs Rebase
+4. Stash
+5. Reset vs Revert
+6. Cherry-pick
+7. Merge Conflicts
+8. .gitignore
+9. Recover with the Reflog
+10. Tags & Releases
 
 **GitHub & deployment**
-6. Push & Pull Request
-7. CI: Automatic Checks
-8. The Workflow File (GitHub Actions YAML)
-9. Deploy with GitHub Pages
-10. When the Build Fails (reading a failed run and fixing it)
+11. Push & Pull Request
+12. CI: Automatic Checks
+13. The Workflow File
+14. Deploy with GitHub Pages
+15. When the Build Fails
 
 **Workflow tools**
-11. Share Changes as a Patch (`git diff`, `git apply`, `git checkout -- file`)
+16. Share Changes as a Patch
 
-Every lesson ends with a quick-check question. Correct answers tick the lesson off and fill the progress meter.
+**Safety & collaboration**
+17. Forks vs Branches
+18. Branch Protection
+19. Secrets in Workflows
+
+Every lesson ends with a quick check (29 quick-check questions in all). Besides multiple choice there are three richer kinds: **put the commands in order**, **spot the mistake** in a transcript, and **predict the graph**, where the options are drawn by the real Sandbox engine so the right answer is always correct. Passing a lesson ticks it off and fills the progress meter. Questions you miss go into a **review queue** (kept in your browser) that you can work through any time.
 
 ### Learning tools
-- **Sandbox:** a practice repository inside your browser. Type real Git commands (`init`, `status`, `add`, `commit`, `log`, `branch`, `switch`, `checkout`, `merge`, `rebase`, `stash`, `reset`, `revert`, `cherry-pick`, `restore`, `reflog`, `tag`, plus a simulated remote) and watch the commit graph animate after every command. Each command gets a safety badge (Safe, Rewrites history, Destructive), errors are explained in plain English, and Tab completes. There are 10 starting repos for free play and 11 challenges grouped by difficulty, each with a goal, three progressive hints, a Reset button and a "Check my repo" button that checks the final state of your repo, not the commands you typed, so any valid solution passes. Lessons with a matching starting repo have a "Try this in the Sandbox" button.
-- **Finder ("Which command do I need?"):** describe a problem in your own words, such as "I need my old repo back", and get up to three possible answers with the command, a plain-English explanation, a safety badge (Safe, Rewrites history, Destructive) and what happens if you get it wrong. It covers about 64 common problems and understands everyday wording and small typos. It is rule-based (keywords, synonyms and fuzzy matching), not AI, so it works offline.
-- **Every command, with a real example:** 31 commands and workflow tasks. For each one: an example in a small shop-website project, what happens if you skip it, what happens if you do it wrong, and how to fix it. It has a live filter.
+- **"I messed up" wizard:** a button in the top bar opens a short question flow (did you commit? did you push? is the branch shared?) that ends in the safest fix. It covers 22 situations, from a bad edit to a secret pushed to GitHub. Each fix shows the exact commands with a safety badge and a plain-English note, links to the matching lesson, and opens a matching practice repo or challenge in the Sandbox. Every piece of advice is rehearsed in the Sandbox engine by the tests, so it is proven to work.
+- **Sandbox:** a practice repository inside your browser. Type real Git commands (`init`, `status`, `add`, `commit`, `log`, `branch`, `switch`, `checkout`, `merge`, `rebase`, `stash`, `reset`, `revert`, `cherry-pick`, `restore`, `reflog`, `tag`, plus a simulated remote) and watch the commit graph animate after every command. Each command gets a safety badge (Safe, Rewrites history, Destructive), errors are explained in plain English, and Tab completes. There are 22 starting repos for free play and 14 challenges grouped by difficulty, each with a goal, three progressive hints, a Reset button and a "Check my repo" button that checks the final state of your repo, not the commands you typed, so any valid solution passes. Lessons with a matching starting repo or challenge have a "Try this in the Sandbox" button.
+- **Finder ("Which command do I need?"):** describe a problem in your own words, such as "I need my old repo back", and get up to three possible answers with the command, a plain-English explanation, a safety badge (Safe, Rewrites history, Destructive) and what happens if you get it wrong. It covers about 70 common problems and understands everyday wording and small typos. It is rule-based (keywords, synonyms and fuzzy matching), not AI, so it works offline.
+- **Every command, with a real example:** 39 commands and workflow tasks. For each one: an example in a small shop-website project, what happens if you skip it, what happens if you do it wrong, and how to fix it. It has a live filter.
 - **Worked examples:** 6 step-by-step situations (start and share a project, build a feature safely, a hotfix mid-work, undo a mistake, pull before you push, ship a change as a patch).
-- **Cheat sheet:** 15 commands with safety badges. Copy as Markdown or print.
+- **Cheat sheet:** 19 commands with safety badges. Copy as Markdown or print.
 - **Glossary** of the terms used.
 
 ### Interface
@@ -108,14 +121,14 @@ It also works on Vercel or Netlify: import the repository and leave the build co
 ## Limits
 
 - Everything is simulated; no real Git runs. Diagrams are simplified.
-- The Sandbox covers the commands above. It does not support `rebase -i`, `clean`, `bisect`, `config`, `clone`, or reverting and cherry-picking merge commits, and the remote is a single simulated one with no other users. Files are plain text in one flat folder.
+- The Sandbox covers the commands above, plus `.gitignore` and `git rm`. It does not support `rebase -i`, `clean`, `bisect`, `config`, `clone`, or reverting and cherry-picking merge commits, and the remote is a single simulated one with no other users. Files are plain text in one flat folder.
 - The finder uses built-in rules, so an unusual wording can miss. It then suggests words to try.
 
 ## Roadmap
 
 1. ✅ Foundation: modules, tests, CI, metadata
-2. ✅ Mini Git engine, Sandbox terminal and challenge mode (this release)
-3. "I messed up" rescue wizard and more lessons (merge conflicts, `.gitignore`, reflog, tags, forks, branch protection, secrets)
+2. ✅ Mini Git engine, Sandbox terminal and challenge mode
+3. ✅ "I messed up" rescue wizard, eight new lessons and richer quick checks (this release)
 4. Polish: finder feedback, badges, offline PWA, deep links, translations, accessibility pass
 
 ## Contributing

@@ -14,15 +14,14 @@ How GitEase looks and why. Every colour, size and behaviour below was read from 
 
 ```
 GitEase
-├── Learn            11 animated lessons in 3 groups, each with a quick check
-│   ├── Git basics            Branching · Merge vs Rebase · Stash · Reset vs Revert · Cherry-pick
-│   ├── GitHub & deployment   Push & Pull Request · CI · Workflow file · GitHub Pages · Failed build
-│   └── Workflow tools        Share changes as a patch
-│       └── Watch full screen (any lesson)
+├── Learn            19 animated lessons in 5 collapsible groups, each with a quick check
+├── Sandbox          practice repo, live graph, 14 challenges
 ├── Finder           describe a problem, get up to 3 answers
-├── Commands         31 commands: example, if you skip it, if you do it wrong, fix
+├── Commands         39 commands: example, if you skip it, if you do it wrong, fix
 ├── Examples         6 step-by-step situations
-└── Cheat sheet      15 commands with safety badges, glossary
+├── Cheat sheet      19 commands with safety badges, glossary
+├── "I messed up" wizard (top bar, opens as a dialog)
+└── Review missed questions (appears in the Learn sidebar when you have some)
 ```
 
 **Main flow:** pick a lesson, press play, step through with the dots, answer the quick check (a correct answer ticks the lesson and fills the progress meter). **Rescue flow:** open Finder, type the problem, read the command and what happens if it goes wrong.
@@ -234,3 +233,14 @@ A new top-level section next to Learn, using the same split as the lessons: a **
 - **Graph** is drawn by the same renderer as the lessons, so commits grow in, branch labels slide and the commit HEAD is on gets the yellow ring. `main` always runs along the top row. Commits that only the reflog remembers (for example after a hard reset) stay visible but faded, like the "dropped" commits in the lessons. Tags are amber pills and remote branches grey pills.
 - **Status line** under the graph: current branch, staged, changed and untracked counts, conflicts, stash size, and any merge or rebase in progress.
 - **Lessons** with a matching starting repo end with a **Try this in the Sandbox** button.
+
+## 15. Rescue wizard, quick checks and sidebar groups (Phase 3)
+
+![The rescue wizard](screenshots/rescue.png)
+
+- **"I messed up" button:** an amber pill in the top bar (icon only on phones). It opens a modal dialog with one question at a time, large tappable answers, **Back** and **Start over**. The result shows the title, a one-line summary, an amber warning when there is a catch, each command in a dark code block with a safety badge, a note and a Copy button, then links to the lesson and the Sandbox. Esc or a click outside closes it.
+- **Sidebar groups** fold away with a chevron. The group of the lesson you are on always stays open. On phones all lessons stay in one swipeable row.
+
+![A predict-the-graph question](screenshots/quick-check.png)
+
+- **Quick checks** now span the full width of the lesson page and show "(2 of 3)". Kinds: multiple choice; **order** (tap commands into place, then Check); **spot the mistake** (tap a line of a dark transcript); **predict the graph** (tap one of three small dark commit graphs). Right answers turn green, wrong ones red. A wrong answer is added to the **review queue**, a dialog that serves the missed questions one at a time.

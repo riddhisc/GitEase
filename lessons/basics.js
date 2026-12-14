@@ -50,15 +50,15 @@ const ch=[
 {l:1,c:'find the commit you want: C is fdbe99e',s:cp(2)},
 {l:2,c:"C’ is a copy of C, made on main.",s:cp(3)}];
 export const basics=[
-{id:'branching',n:1,file:'branching.sh',cmd:'git switch -c',title:'Branching',lines:['git switch -c feature','','git add .','git commit -m "add login"'],steps:br,
+{id:'branching',file:'branching.sh',cmd:'git switch -c',title:'Branching',lines:['git switch -c feature','','git add .','git commit -m "add login"'],steps:br,
  when:'Before you start any new piece of work, so main stays safe and working.',mist:'Committing on main by accident. Check which branch you are on with git branch first.'},
-{id:'merge-vs-rebase',n:2,file:'merge_rebase.sh',cmd:'merge / rebase',title:'Merge vs Rebase',lines:['git switch main','git merge feature','','git switch feature','git rebase main'],steps:mr,
+{id:'merge-vs-rebase',file:'merge_rebase.sh',cmd:'merge / rebase',title:'Merge vs Rebase',lines:['git switch main','git merge feature','','git switch feature','git rebase main'],steps:mr,
  when:'Merge to combine finished work honestly. Rebase to tidy your own branch before sharing it.',mist:'Rebasing a branch other people use. It rewrites commits, so never rebase shared branches.'},
-{id:'stash',n:3,file:'stash.sh',cmd:'git stash',title:'Stash',lines:['git status --short','git stash','git status --short','git stash pop'],steps:stash,
+{id:'stash',file:'stash.sh',cmd:'git stash',title:'Stash',lines:['git status --short','git stash','git status --short','git stash pop'],steps:stash,
  when:'You have unsaved work but need to switch branches right now.',mist:'Forgetting the stash exists. Run git stash list now and then to check.'},
-{id:'reset-vs-revert',n:4,file:'reset_revert.sh',cmd:'reset / revert',title:'Reset vs Revert',lines:['git reset --hard HEAD~1','','git revert HEAD'],steps:rr,
+{id:'reset-vs-revert',file:'reset_revert.sh',cmd:'reset / revert',title:'Reset vs Revert',lines:['git reset --hard HEAD~1','','git revert HEAD'],steps:rr,
  when:'Reset to pretend a local commit never happened. Revert to undo a commit you already pushed.',mist:'Using reset --hard on shared history, or expecting it to be gone for ever. git reflog can usually bring it back.'},
-{id:'cherry-pick',n:5,file:'cherry_pick.sh',cmd:'git cherry-pick',title:'Cherry-pick',lines:['git switch main','git log --oneline feature','git cherry-pick fdbe99e'],steps:ch,
+{id:'cherry-pick',file:'cherry_pick.sh',cmd:'git cherry-pick',title:'Cherry-pick',lines:['git switch main','git log --oneline feature','git cherry-pick fdbe99e'],steps:ch,
  when:'You need one commit from another branch, not the whole branch.',mist:'Picking the same commit twice. Merging later can then show confusing duplicates.'}];
 
 // Quick-check question per lesson: [question, options, index of correct option, explanation]

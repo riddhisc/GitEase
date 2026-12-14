@@ -51,3 +51,16 @@ export function teammatePush(r,remote,branch,file,content,msg){
   const rm=r.remotes[remote],parent=rm.heads[branch],tree={...treeOf(r,parent),[file]:content};
   rm.heads[branch]=addCommit(r,parent?[parent]:[],msg,tree);
 }
+
+// Is this untracked file hidden by .gitignore? Supports names, *.ext style wildcards, folder/ patterns, # comments and a leading /.
+// (Files Git already tracks are never ignored; callers check that.)
+export function isIgnored(r,p){
+  const g=r.work['.gitignore'];if(g===undefined)return false;
+  for(let l of g.split('\n')){
+    l=l.trim();if(!l||l[0]==='#'||l[0]==='!')continue;
+    const dir=l.endsWith('/'),anchored=l.startsWith('/'),pat=l.replace(/^\//,'').replace(/\/$/,'');
+    const re=new RegExp('^'+(anchored?'':'(?:.*/)?')+pat.replace(/[.+^${}()|[\]\\]/g,'\\$&').replace(/\*/g,'[^/]*').replace(/\?/g,'[^/]')+(dir?'/.*':'(?:/.*)?')+'$');
+    if(re.test(p))return true;
+  }
+  return false;
+}
