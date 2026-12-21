@@ -1,4 +1,5 @@
 // Finder behaviour: real phrasings (including typos) must land on the right command.
+import {destroys} from '../finder/matcher.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {search,tokenize,near} from '../finder/matcher.js';
@@ -93,7 +94,7 @@ const NEW40=[
  ['i want to see which commits are on feature but not on main','git log main..'],
  ['my commits show the wrong name on them','git config user.name'],
  ['change author name','git config user.name'],
- ['git is using my collegues email for my commit how to fix','git config user.name'],
+ ['git is using my collegues email for my commit how to fix','git config user.email'],
  ['what is a pull request','GitHub \u2192 Pull requests'],
  ['someone told me to open a PR but i dont get what that even is','GitHub \u2192 Pull requests'],
  ['how do i tag a release','git tag -a'],
@@ -134,16 +135,39 @@ test('every "forgot a file" wording goes on to amend the commit',()=>{for(const 
 
 // ---- Known gaps: real questions the finder still gets wrong. Skipped, not hidden; remove `skip` when one is fixed. ----
 const GAPS=[
-  ['negation is ignored','do not delete my branch, just rename it','git branch -m'],
-  ['negation is ignored, and the answer deletes files','i dont want to lose my changes but need a clean folder','git stash -u'],
   ['only English words are read','मेरा आखिरी कमिट कैसे हटाऊं','git reset'],
   ['two tasks in one question','cherry pick and then push it','git cherry-pick'],
-  ['"put it online" has no Git word','put it online','git push'],
   ['repository settings are not covered','how do i make my repo private','GitHub'],
-  ['"save my work" is too vague to match','save my work','git add'],
   ['a typo in "undo" is too short to correct','unto my last comit','git reset --soft'],
   ['splitting a commit is not covered','split one commit into two','git reset'],
   ['signing is not covered','sign my commits','git commit -S'],
   ['finding who deleted a file is not covered','see who deleted a file','git log'],
 ];
 for(const [why,q,cmd] of GAPS)test(`known gap (${why}): "${q}"`,{skip:why},()=>assert.ok(top(q)?.startsWith(cmd),`got ${top(q)}`));
+
+// ---- Phase 6: former gaps ----
+const FIXED=[
+  ['get one file from another branch','git restore --source=<branch> <file>'],
+  ['put it online','git push'],
+  ['save my work','git add .'],
+  ['do not delete my branch, just rename it','git branch -m'],
+  ["I don't want to lose my changes",'git stash'],
+  ['i dont want to lose my changes but need a clean folder','git stash -u'],
+  ['git wont let me switch branches','git stash'],
+  ['I committed with the wrong email','git config user.email'],
+];
+for(const [q,cmd] of FIXED)test(`"${q}" -> ${cmd}`,()=>assert.ok(top(q)?.startsWith(cmd),`got ${top(q)}`));
+test('save my work also commits; wrong email also resets the author',()=>{
+  assert.match(search('save my work')[0].intent[1],/git commit -m/);
+  assert.match(search('I committed with the wrong email')[0].intent[1],/git commit --amend --reset-author/);
+});
+test('a blocked switch shows plain git stash before git stash -u',()=>{
+  const c=search('git wont let me switch branches')[0].intent[1];
+  assert.equal(c.split('\n')[0],'git stash');assert.ok(c.indexOf('git stash -u')>0);
+});
+test('negated questions are never answered with anything destructive, in any of the three answers',()=>{
+  for(const q of ['do not delete my branch, just rename it',"I don't want to lose my changes",'i never want to lose my work',
+    'clean up without deleting anything','dont delete my files','switch branch without losing edits','do not want to overwrite my file from another branch'])
+    for(const x of search(q)||[])assert.ok(!destroys(x.intent),`${q} -> ${x.intent[1]}`);
+});
+test('without a negation the delete answers are still offered',()=>assert.ok(destroys(search('delete my branch')[0].intent)));
