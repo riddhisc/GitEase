@@ -71,7 +71,7 @@ Add or edit an intent in `finder/intents.js`: `[phrases, command, explanation, s
 
 ## Hindi (and other overlays)
 
-English is the source. `i18n/hi.js` maps exact English interface strings to Hindi: wrap new interface text in `t('...')` (placeholders look like `{n}`). `i18n/hi-content.js` overlays content by id: wizard questions, fixes and step notes, lessons, badges and sidebar groups. Overlays replace text only. Commands, code, steps and checks always come from the English data, and anything untranslated shows in English. `tests/i18n.test.mjs` checks that keys exist, shapes match and git commands stay unchanged. A change to the English wording needs the matching key updated.
+English is the source. `i18n/hi.js` maps exact English interface strings to Hindi: wrap new interface text in `t('...')` (placeholders look like `{n}`). `i18n/hi-content.js` overlays content by id: wizard questions, fixes and step notes, lessons, badges and sidebar groups. Overlays replace text only. Commands, code, steps and checks always come from the English data, and anything untranslated shows in English. `tests/i18n.test.mjs` checks that keys exist, shapes match and git commands stay unchanged. After changing any Hindi, run `node docs/make-translation-review.mjs` to refresh `TRANSLATION_REVIEW.md` for reviewers. A change to the English wording needs the matching key updated.
 
 ## Routes (deep links)
 

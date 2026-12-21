@@ -59,3 +59,9 @@ test('every lesson has a Hindi title, captions and first question, with commands
     l.quiz[0].opts.forEach((opt,i)=>{if(/^git /.test(opt))assert.equal(o.q.opts[i],opt,`${l.id} option ${i}`)});
   }
 });
+test('TRANSLATION_REVIEW.md lists every Hindi string (run docs/make-translation-review.mjs after changing one)',async()=>{
+  const sheet=read('TRANSLATION_REVIEW.md'),content=await import('../i18n/hi-content.js'),missing=[];
+  const walk=v=>{if(typeof v==='string'){if(/[\u0900-\u097F]/.test(v)&&!sheet.includes(v))missing.push(v)}else Object.values(v).forEach(walk)};
+  walk(HI);walk({...content});
+  assert.deepEqual(missing,[]);
+});
