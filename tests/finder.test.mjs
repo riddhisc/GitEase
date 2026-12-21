@@ -45,5 +45,39 @@ test('Phase 3 phrasings: protected branch, forks, leaked keys, tags',()=>{
   assert.equal(top('how do I push a tag'),'git push origin v1.0');
 });
 
-// Known gap, kept visible instead of hidden: the specific "patch does not apply" answer ties with the general patch answer.
-test('"patch does not apply" ranks the troubleshooting answer first',{todo:'ties with the general patch intent; fix planned for Phase 4'},()=>assert.equal(top('patch does not apply'),'git apply --check fix.patch'));
+// ---- Phase 4: a broad set of real phrasings, including typos and everyday wording ----
+const MORE=[
+  ['i commited to the wrong brnach','git switch -c correct-branch'],
+  ['how do i undo my last comit','git reset --soft HEAD~1'],
+  ['recover a deleted brach','git reflog'],
+  ['how do i stahs my changes','git stash -u'],
+  ['upload my code to github','git push'],
+  ['how do i see what changed','git diff'],
+  ['how can i tell who changed this line','git blame <file>'],
+  ['my commit message has a typo','git commit --amend -m "better message"'],
+  ['delete a file from git but keep it on my computer','git rm --cached <file>'],
+  ['how do i make a new branch','git switch -c <name>'],
+  ['how to combine two branches','git merge <branch>'],
+  ['start a new project','git init'],
+  ['show me the commit history','git log --oneline'],
+  ['throw away all my changes','git restore .'],
+  ['i cannot push to main because the branch is protected','git switch -c my-change'],
+  ['what is continuous integration','.github/workflows/ci.yml'],
+  ['how do i tag a version','git tag v1.0'],
+  ['how do i fork a repo','git remote add upstream <original-url>'],
+  ['i pushed my api key to github','# 1. revoke the key on the service and make a new one'],
+  ['how do I push a tag','git push origin v1.0'],
+  ['what are the conflict marker lines','cat app.txt'],
+  ['patch does not apply','git apply --check fix.patch'],
+  ['does not match index','git apply --check fix.patch'],
+];
+for(const [q,cmd] of MORE)test(`"${q}" -> ${cmd}`,()=>assert.equal(top(q),cmd));
+for(const q of ['my github build failed','github pages is not updating','my github action failed'])test(`"${q}" points at the Actions tab`,()=>assert.match(top(q),/^GitHub/));
+test('every answer says which of your words it matched',()=>{
+  const r=search('i need my old repo back');assert.ok(r.length>0);
+  for(const x of r){assert.ok(Array.isArray(x.matched)&&x.matched.length>0);assert.ok(x.matched.every(w=>'i need my old repo back'.split(' ').includes(w)))}
+  assert.ok(search('how do i stahs my changes')[0].matched.includes('stahs'));
+});
+test('ties go to the answer that explains more of your words',()=>{
+  const r=search('patch does not apply');assert.equal(r[0].intent[1].split('\n')[0],'git apply --check fix.patch');assert.ok(r[0].matched.length>=3);
+});

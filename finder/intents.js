@@ -21,7 +21,7 @@ export const INTENTS=[
 [['push','upload','share my','send my code'],'git push','Sends your commits to the shared repo.','Safe','Rejected? Run git pull first. Never force-push a shared branch.'],
 [['pull','latest','update my','download the changes','teammate'],'git pull','Brings new commits from the shared repo into your copy.','Safe','Commit or stash your edits first.'],
 [['start a project','new project','new repo','init','start tracking'],'git init','Turns the current folder into a Git repository.','Safe','Run it only in the project folder, not your home folder.'],
-[['history','hash','list commits','what commits','log'],'git log --oneline','Lists recent commits, one per line, with their hashes.','Safe','Add --all to see other branches.'],
+[['history','hash','list commits','what commits','log','commit history','show history','view history'],'git log --oneline','Lists recent commits, one per line, with their hashes.','Safe','Add --all to see other branches.'],
 [['deleted a branch','deleted branch','branch is gone','delete branch by'],'git reflog\ngit branch <name> <hash>','Find the branch’s last commit in the reflog, then make the branch again at that hash.','Safe','Do it soon, because old entries expire.'],
 [['go back to','look at an old','how it looked','detached'],'git switch --detach <hash>','Lets you look at an old commit without changing any branch. Return with git switch main.','Safe','Commits made here are easy to lose. Make a branch first if you want to keep them.'],
 

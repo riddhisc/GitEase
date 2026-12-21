@@ -26,14 +26,17 @@
 <meta name="twitter:image" content="https://riddhisc.github.io/GitEase/assets/og-image.png">
 <meta name="twitter:image:alt" content="GitEase lesson player showing an animated Merge vs Rebase diagram next to the script">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"GitEase","description":"Interactive Git and GitHub lessons that run in the browser.","url":"https://riddhisc.github.io/GitEase/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"interactive lesson","educationalLevel":"Beginner","teaches":"Git, GitHub, GitHub Actions, GitHub Pages","author":{"@type":"Person","name":"riddhisc"}}</script>
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<a class="skip" id="skip" href="#">Skip to content</a>
 <header class="top"><div class="brand"><span class="logo">🌿</span><b>GitEase</b><small>Git, without the fear</small></div><nav class="nav" id="nav"></nav><button class="rescue" id="rescue-btn" aria-haspopup="dialog">🆘 <span>I messed up</span></button>
-<div class="prog" id="prog" title="Lessons whose quick check you answered correctly"></div><button class="ibtn" id="th" aria-label="Switch between light and dark theme"></button></header>
-<main class="app">
+<button class="prog" id="prog" aria-haspopup="dialog" title="Your progress, badges and backup"></button><select class="langsel" id="lang" aria-label="Language"><option value="en">English</option><option value="hi">हिन्दी (beta)</option></select>
+<button class="ibtn" id="th" aria-label="Switch between light and dark theme"></button></header>
+<main class="app" id="main" tabindex="-1">
 <section class="view" id="v-learn"><div class="learn">
-<aside><button class="btn review" id="review-btn" hidden>Review missed questions (<span id="review-n">0</span>)</button><div class="tabs" id="tabs" role="tablist"></div></aside>
+<aside><button class="btn review" id="review-btn" hidden>Review missed questions (<span id="review-n">0</span>)</button><div class="tabs" id="tabs" role="navigation" aria-label="Lessons"></div></aside>
 <div class="stage">
 <div class="panel" id="panel">
  <div class="bar"><span class="dot"></span><span id="file"></span><span class="r"><span id="cmd"></span><span class="pill">Git</span></span></div>
@@ -55,6 +58,7 @@
  <button id="rs" class="x">↺ Restart</button>
  <select id="sp" class="x" aria-label="Speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
  <button id="cp" class="x">Copy commands</button>
+ <button id="cp-link" class="x">Copy link</button>
  <button id="rl">Watch full screen</button>
 </div>
 <div class="hint"><kbd>Space</kbd> play or pause · <kbd>←</kbd> <kbd>→</kbd> step · <kbd>Esc</kbd> leave full screen</div>
@@ -68,7 +72,7 @@
 <section class="view" id="v-sandbox" hidden><h2>Sandbox</h2>
 <p class="sub">A practice repository inside your browser. Type real Git commands and watch the commit graph react. Nothing you do here can break anything.</p>
 <div class="card sbbar">
- <div class="sbrow"><label for="sb-pick">Scenario</label><select id="sb-pick"></select><button class="btn" id="sb-reset">Reset</button></div>
+ <div class="sbrow"><label for="sb-pick">Scenario</label><select id="sb-pick"></select><button class="btn" id="sb-reset">Reset</button><button class="btn" id="sb-link">Copy link</button></div>
  <p class="sbgoal" id="sb-goal"></p>
  <div class="sbrow" id="sb-actions" hidden><button class="btn" id="sb-check">Check my repo</button><button class="btn" id="sb-hint">Show a hint</button></div>
  <ol class="sbhints" id="sb-hints"></ol>
@@ -87,7 +91,8 @@
 <p class="sub">Describe your problem in your own words, or tap an example. It understands everyday wording and small typos.</p>
 <div class="ask"><input id="q" maxlength="500" placeholder="e.g. I committed to the wrong branch" aria-label="Describe your Git problem"><button class="btn" id="go">Find command</button></div>
 <div class="chips" id="chips"></div>
-<div class="card" id="ans" hidden aria-live="polite"></div></section>
+<div class="card" id="ans" hidden aria-live="polite"></div>
+<details class="fmbox" id="fm" hidden><summary>Questions the finder could not answer (<span id="fm-n">0</span>)</summary><ul id="fm-list"></ul><button class="btn" id="fm-copy">Copy the list</button> <button class="btn" id="fm-clear">Clear</button></details></section>
 <section class="view" id="v-commands" hidden><h2>Every command, with a real example</h2>
 <p class="sub">Example project: a small shop website. For each command: what it does there, what happens if you skip it, what happens if you get it wrong, and how to fix it.</p>
 <input id="gf" placeholder="Filter commands, e.g. stash" aria-label="Filter commands"><div id="gd"></div></section>
@@ -112,12 +117,18 @@
 <dt>reflog</dt><dd>Git’s diary of everywhere HEAD has been. It can rescue “lost” commits.</dd>
 </dl></details></section>
 </main>
-<p class="foot">GitEase is a prototype. Everything here is simulated in your browser; no real Git runs. Diagrams are simplified. The rescue wizard and more lessons are the next phase.</p>
+<p class="foot">GitEase is a learning tool. Everything here is simulated in your browser; no real Git runs. Diagrams are simplified.</p>
 <dialog id="rescue" aria-labelledby="rs-title"><div class="dlg">
  <div class="dlghead"><h2 id="rs-title">I messed up: let’s fix it</h2><button class="ibtn" id="rs-close" aria-label="Close">✕</button></div>
  <div id="rs-body"></div>
  <div class="dlgfoot"><button class="btn" id="rs-back" hidden>← Back</button><button class="btn" id="rs-restart" hidden>Start over</button></div>
 </div></dialog>
+<dialog id="profile" aria-labelledby="pf-title"><div class="dlg">
+ <div class="dlghead"><h2 id="pf-title">Your progress</h2><button class="ibtn" id="pf-close" aria-label="Close">✕</button></div>
+ <div id="pf-body"></div>
+</div></dialog>
+<div class="updatebar" id="update" role="status" hidden><span>New version ready.</span> <button class="btn" id="update-btn">Reload to update</button></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <dialog id="review" aria-labelledby="rv-title"><div class="dlg">
  <div class="dlghead"><h2 id="rv-title">Review missed questions</h2><button class="ibtn" id="rv-close" aria-label="Close">✕</button></div>
  <p class="sub" id="rv-info"></p><h3 id="rv-lesson"></h3><p id="rv-q"></p><div id="rv-o"></div><p id="rv-f" aria-live="polite"></p>

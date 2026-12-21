@@ -66,7 +66,14 @@ Every lesson ends with a quick check (29 quick-check questions in all). Besides 
 - Light and dark themes with a toggle (follows your system setting the first time).
 - Bottom tab bar on phones.
 - Keyboard: `Space` play or pause, `←` `→` step, `Esc` leaves full screen.
-- Accessible by design: keyboard operable, live captions for screen readers, and reduced-motion support.
+- Accessible by design: WCAG AA text colours in both themes, a skip link, visible focus rings, keyboard operable, live captions for screen readers, and reduced-motion support.
+
+### Links, progress, offline and Hindi
+- **Deep links:** every lesson, challenge, practice repo, command, section and the wizard has its own address (for example `#stash`, `#challenge/amend-message`, `#sandbox/basic`, `#command/git-init`, `#rescue`), with Copy link buttons. Opening the site with no address continues where you left off.
+- **Progress and badges:** the progress pill opens a dialog with 10 badges and lets you download your progress as a file, load it in another browser (this replaces what is there, after you confirm) or clear it.
+- **Finder feedback:** each answer shows the words it matched and asks "Did this help?". Questions it could not answer are listed on your device so you can copy them.
+- **Offline:** after the first visit the app works without a network and can be installed. When a new version is published, a "New version ready" bar offers to reload.
+- **Hindi (beta):** choose the language in the top bar. It covers the interface, the whole "I messed up" wizard and the first lesson. Other lessons, the command guide, examples, challenges, quizzes and finder questions stay in English, as do all commands and code. The translation still needs review by a native reader.
 
 ## Run it
 
@@ -97,8 +104,10 @@ engine/         scene helpers and the renderer that draws each step
 engine/git/     the mini Git engine: repository model, commands, terminal shell, commit-graph layout (no DOM)
 ui/             player, tabs, finder screen, theme, full screen, keyboard
 tests/          node --test suites
+i18n/           Hindi (beta) interface strings and content overlays
+sw.js           service worker (offline support); manifest.webmanifest makes the app installable
 docs/           UI documentation, wireframes, screenshots
-assets/         social image, touch icon, demo GIF
+assets/         social image, app icons, demo GIF
 .github/        CI and GitHub Pages workflow
 ```
 
@@ -108,7 +117,7 @@ assets/         social image, touch icon, demo GIF
 - **Scenes** are one of three kinds: a commit diagram drawn from small items (commits, edges, branch pills, labels) that animate between steps; a two-box view (for example working tree and stash, or your computer and GitHub); or a pipeline of job cards (waiting, running, passed, failed, skipped) used for CI and deployment.
 - **The Sandbox engine** (`engine/git/`) keeps a repository as plain data (commits with full snapshots, branches, tags, HEAD, staging area, stash, reflog, a simulated remote). Each command is a function that returns output, an error with a plain-English explanation, and a safety label. Merges use a line-based three-way merge, so conflicts and rebases behave like the real thing. The commit graph is computed from the repo and drawn by the same renderer as the lessons.
 - **The finder** turns your sentence into stems (with a synonym table and typo tolerance) and scores it against keyword phrases for each problem.
-- **Saved in your browser** (`localStorage`): your theme and which quick checks you passed. Nothing is sent anywhere.
+- **Saved in your browser** (`localStorage`): theme, language, passed lessons, solved challenges, questions to review, finder misses, your last lesson and badges. Nothing is sent anywhere. The service worker also caches the app files.
 
 ## Deploy it
 
@@ -122,14 +131,16 @@ It also works on Vercel or Netlify: import the repository and leave the build co
 
 - Everything is simulated; no real Git runs. Diagrams are simplified.
 - The Sandbox covers the commands above, plus `.gitignore` and `git rm`. It does not support `rebase -i`, `clean`, `bisect`, `config`, `clone`, or reverting and cherry-picking merge commits, and the remote is a single simulated one with no other users. Files are plain text in one flat folder.
+- Hindi is partial and in beta. The finder only understands English.
+- Progress lives in one browser; use the download and load buttons to move it.
 - The finder uses built-in rules, so an unusual wording can miss. It then suggests words to try.
 
 ## Roadmap
 
 1. ✅ Foundation: modules, tests, CI, metadata
 2. ✅ Mini Git engine, Sandbox terminal and challenge mode
-3. ✅ "I messed up" rescue wizard, eight new lessons and richer quick checks (this release)
-4. Polish: finder feedback, badges, offline PWA, deep links, translations, accessibility pass
+3. ✅ "I messed up" rescue wizard, eight new lessons and richer quick checks
+4. ✅ Polish: finder feedback, badges, offline PWA, deep links, Hindi (beta), accessibility pass (this release)
 
 ## Contributing
 

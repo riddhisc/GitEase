@@ -1,6 +1,7 @@
 // Quick checks: four question kinds (choice, order the commands, spot the mistake, predict the graph),
 // a per-lesson flow, and a review queue of questions you missed (kept in this browser).
 import {$} from './dom.js';
+import {t,L10} from './i18n.js';
 import {LESSONS} from '../lessons/index.js';
 import {predictOptions,shuffledSteps} from '../lessons/predict.js';
 import {makeDrawer} from '../engine/render.js';
@@ -8,6 +9,8 @@ import {markDone} from './progress.js';
 
 // ---- missed-question queue: [{l: lesson id, i: question index}] saved under "ge-miss" ----
 let misses=[];try{misses=JSON.parse(localStorage.getItem('ge-miss')||'[]')}catch(e){}
+// Saved entries can outlive a lesson or question (or be hand-edited), so drop any that no longer point at one.
+misses=(Array.isArray(misses)?misses:[]).filter(m=>m&&LESSONS.some(l=>l.id===m.l&&l.quiz[m.i]));
 export function refreshReview(){$('review-btn').hidden=!misses.length;$('review-n').textContent=misses.length}
 const saveMisses=()=>{try{localStorage.setItem('ge-miss',JSON.stringify(misses))}catch(e){}refreshReview()};
 export function addMiss(l,i){if(!misses.some(m=>m.l===l&&m.i===i)){misses.push({l,i});saveMisses()}}
@@ -22,10 +25,10 @@ function renderChoice(q,host,done){
 }
 function renderOrder(q,host,done){
   const pool=shuffledSteps(q);let picked=[],tries=0;
-  const list=document.createElement('ol'),chips=document.createElement('div'),bar=document.createElement('div'),check=btn('Check order'),reset=btn('Start again');
+  const list=document.createElement('ol'),chips=document.createElement('div'),bar=document.createElement('div'),check=btn(t('Check order')),reset=btn(t('Start again'));
   list.className='ordpick';chips.className='ordchips';bar.className='ordbar';bar.append(check,reset);host.append(list,chips,bar);
   const draw=()=>{
-    list.textContent='';picked.forEach((s,i)=>{const li=document.createElement('li'),b=btn(s,'chip');b.title='Click to take it out';b.onclick=()=>{picked.splice(i,1);draw()};li.append(b);list.append(li)});
+    list.textContent='';picked.forEach((s,i)=>{const li=document.createElement('li'),b=btn(s,'chip');b.title=t('Click to take it out');b.onclick=()=>{picked.splice(i,1);draw()};li.append(b);list.append(li)});
     chips.textContent='';pool.filter(s=>!picked.includes(s)).forEach(s=>{const b=btn(s,'chip');b.onclick=()=>{picked.push(s);draw()};chips.append(b)});
     check.disabled=picked.length!==pool.length;
   };
@@ -49,25 +52,25 @@ function thumb(g,label){
 }
 function renderPredict(q,host,done){
   const p=predictOptions(q),before=document.createElement('div'),ask=document.createElement('p'),opts=document.createElement('div');
-  before.className='predbefore';const lab=document.createElement('strong');lab.textContent='Now:';before.append(lab,thumb(p.before,'The history right now'));
-  ask.className='predask';ask.append('Then you run: ');const code=document.createElement('code');code.textContent=q.ask;ask.append(code);opts.className='predopts';
+  before.className='predbefore';const lab=document.createElement('strong');lab.textContent=t('Now:');before.append(lab,thumb(p.before,'The history right now'));
+  ask.className='predask';ask.append(t('Then you run: '));const code=document.createElement('code');code.textContent=q.ask;ask.append(code);opts.className='predopts';
   p.options.forEach((o,i)=>{
-    const b=document.createElement('button');b.className='predopt';b.append('Option '+'ABCD'[i],thumb(o.graph,'Option '+'ABCD'[i]));
+    const b=document.createElement('button');b.className='predopt';b.append(t('Option ')+'ABCD'[i],thumb(o.graph,'Option '+'ABCD'[i]));
     b.onclick=()=>{const ok=i===p.answer;opts.querySelectorAll('.predopt').forEach(x=>x.classList.remove('good','bad'));b.classList.add(ok?'good':'bad');done(ok,ok?'':'Look at where the branch labels and the commits ended up.')};opts.append(b);
   });
   host.append(before,ask,opts);
 }
 const RENDER={choice:renderChoice,order:renderOrder,spot:renderSpot,predict:renderPredict};
 export function renderQuestion(q,host,done){host.textContent='';RENDER[q.type](q,host,done)}
-const verdict=(q,ok,msg)=>ok?'Correct. '+q.why:'Not quite. '+(q.type==='choice'?q.why:msg||'');
+const verdict=(q,ok,msg)=>ok?t('Correct. ')+q.why:t('Not quite. ')+(q.type==='choice'?q.why:msg||'');
 
 // ---- the quick check on a lesson page ----
 let st=null;
 export function startLessonQuiz(lesson){st={lesson,i:0,solved:new Set()};showQuestion()}
 function nextIndex(){const n=st.lesson.quiz.length;for(let k=1;k<=n;k++){const j=(st.i+k)%n;if(!st.solved.has(j))return j}return -1}
 function showQuestion(){
-  const {lesson,i}=st,q=lesson.quiz[i],n=lesson.quiz.length;
-  $('qn').textContent=n>1?'('+(i+1)+' of '+n+')':'';$('qq').textContent=q.q;$('qf').textContent='';$('qf').className='';$('qnext').hidden=true;
+  const {lesson,i}=st,q=L10(lesson).question(i),n=lesson.quiz.length;
+  $('qn').textContent=n>1?t('({i} of {n})',{i:i+1,n}):'';$('qq').textContent=q.q;$('qf').textContent='';$('qf').className='';$('qnext').hidden=true;
   renderQuestion(q,$('qo'),(ok,msg)=>{
     $('qf').className=ok?'ok':'bad';$('qf').textContent=verdict(q,ok,msg);
     if(!ok){addMiss(lesson.id,i);return}
@@ -79,12 +82,12 @@ function showQuestion(){
 let rvCur=null;
 function showReview(){
   const d=$('review'),host=$('rv-o');$('rv-f').textContent='';$('rv-next').hidden=true;
-  if(!misses.length){$('rv-info').textContent='';$('rv-lesson').textContent='All caught up';$('rv-q').textContent='You have no missed questions. Nice work.';host.textContent='';$('rv-skip').hidden=true;return}
-  $('rv-skip').hidden=false;rvCur=misses[0];const l=LESSONS.find(x=>x.id===rvCur.l),q=l.quiz[rvCur.i];
-  $('rv-info').textContent=misses.length+' left to review';$('rv-lesson').textContent=l.title;$('rv-q').textContent=q.q;
+  if(!misses.length){$('rv-info').textContent='';$('rv-lesson').textContent=t('All caught up');$('rv-q').textContent=t('You have no missed questions. Nice work.');host.textContent='';$('rv-skip').hidden=true;return}
+  $('rv-skip').hidden=false;rvCur=misses[0];const l=LESSONS.find(x=>x.id===rvCur.l),q=L10(l).question(rvCur.i);
+  $('rv-info').textContent=t('{n} left to review',{n:misses.length});$('rv-lesson').textContent=L10(l).title;$('rv-q').textContent=q.q;
   renderQuestion(q,host,(ok,msg)=>{
     $('rv-f').className=ok?'ok':'bad';$('rv-f').textContent=verdict(q,ok,msg);
-    if(ok){clearMiss(rvCur.l,rvCur.i);$('rv-next').hidden=false;$('rv-next').textContent=misses.length?'Next \u2192':'Done'}
+    if(ok){clearMiss(rvCur.l,rvCur.i);$('rv-next').hidden=false;$('rv-next').textContent=misses.length?t('Next \u2192'):t('Done')}
   });
 }
 export function initReview(){

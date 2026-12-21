@@ -69,6 +69,27 @@ Lessons are numbered automatically from their position. Add the lesson to a file
 
 Add or edit an intent in `finder/intents.js`: `[phrases, command, explanation, safety, if you do it wrong]`. Then add the real sentence a learner would type to `tests/finder.test.mjs`. If a phrasing misses, add the test first, watch it fail, then fix the phrases.
 
+## Hindi (and other overlays)
+
+English is the source. `i18n/hi.js` maps exact English interface strings to Hindi: wrap new interface text in `t('...')` (placeholders look like `{n}`). `i18n/hi-content.js` overlays content by id: wizard questions, fixes and step notes, lessons, badges and sidebar groups. Overlays replace text only. Commands, code, steps and checks always come from the English data, and anything untranslated shows in English. `tests/i18n.test.mjs` checks that keys exist, shapes match and git commands stay unchanged. A change to the English wording needs the matching key updated.
+
+## Routes (deep links)
+
+`lessons/routes.js` turns a `#hash` into a route (`parseRoute`) and back (`hashFor`); `ui/router.js` shows it. Lesson and challenge ids are part of public links, so do not rename them. A new kind of link needs both functions and a test in `tests/routes.test.mjs`.
+
+## Offline: the `PRECACHE` rule
+
+`sw.js` caches every file the app needs. Add new files under `engine/`, `lessons/`, `finder/`, `ui/` or `i18n/` (and new icons) to `PRECACHE`; `tests/pwa.test.mjs` fails otherwise. Whenever a cached file changes in a release, bump `VERSION` in `sw.js` and `version` in `package.json`, or returning visitors keep the old copy. While developing, tick "Bypass for network" or unregister the worker in your browser's developer tools.
+
+## Progress file format
+
+```json
+{"app":"gitease","version":1,"exported":"ISO date","lessons":["first-repo"],"challenges":["amend-message"],
+ "misses":[{"l":"stash","i":0}],"finder":["a question"],"theme":"dark","lang":"en","last":"stash","rescued":false}
+```
+
+`lessons/progress-data.js` validates imports strictly: wrong `app` or `version` is rejected, unknown ids are dropped, and files over 200,000 characters are refused. If you change the shape, raise the version and keep reading old files. Badges are defined there too; each needs Hindi text.
+
 ## Style
 
 - Vanilla JavaScript with ES modules. No new dependencies.

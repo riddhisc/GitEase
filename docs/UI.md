@@ -24,7 +24,7 @@ GitEase
 └── Review missed questions (appears in the Learn sidebar when you have some)
 ```
 
-**Main flow:** pick a lesson, press play, step through with the dots, answer the quick check (a correct answer ticks the lesson and fills the progress meter). **Rescue flow:** open Finder, type the problem, read the command and what happens if it goes wrong.
+**Main flow:** pick a lesson, press play, step through with the dots, answer the quick check (a correct answer ticks the lesson and fills the progress meter). **Rescue flow:** press "I messed up", answer a few questions, follow the fix.
 
 ## 3. Lo-fi wireframes
 
@@ -34,7 +34,7 @@ Grey-box structure of each main screen, drawn from the final layout. The numbers
 ![Lo-fi wireframe of the desktop Learn screen](wireframes/learn-desktop.svg)
 
 1. Header: logo, five section pills, progress meter, theme toggle
-2. Lesson sidebar in three labelled groups, each lesson with a number badge
+2. Lesson sidebar in labelled groups, each lesson with a number badge
 3. Player window: title bar, script on the left, animated diagram on the right, caption pill
 4. Lesson title and clickable step dots
 5. Controls: Back, Play, Next, Restart, speed, Copy commands, Watch full screen
@@ -87,10 +87,12 @@ All colours are CSS custom properties or fixed tokens in `styles.css`. The page 
 | `--bd` | `#e2e6ef` | `#212939` | Borders, unfinished step dots |
 | `--fg` | `#14181f` | `#e8ecf2` | Main text |
 | `--mut` | `#5d6679` | `#97a3b6` | Secondary text |
-| `--ac` / `--ac2` | `#4c6ef5` / `#7c5cff` | `#6c8bff` / `#7c5cff` | Accent. Used as a 135 degree gradient on the active nav pill, active lesson and Play button |
+| `--ac` | `#3b5bdb` | `#6c8bff` | Accent: links, borders, focus rings |
+| `--g1` / `--g2` | `#3b5bdb` / `#6741d9` | same | 135 degree gradient behind white text (active nav pill, active lesson, Play) |
+| `--ok` / `--bad` | `#15803d` / `#b91c1c` | `#4ade80` / `#ff8a80` | Right and wrong feedback text |
 
 ### The terminal panel
-The player is always dark, in both themes, because it is a "screen" inside the page: panel `#0d1117` (a gradient from `#0f141d` to `#0a0e15`), text `#d6dde8`, line numbers `#566174`, the word `git` in `#ff7b72`, numbers in `#79c0ff`. The active line gets a `#f2e15c` bar at 18 percent opacity with a solid left edge. Window dots are `#ff5f57`, `#febc2e`, `#28c840`.
+The player is always dark, in both themes, because it is a "screen" inside the page: panel `#0d1117` (a gradient from `#0f141d` to `#0a0e15`), text `#d6dde8`, line numbers `#7d8aa0`, the word `git` in `#ff7b72`, numbers in `#79c0ff`. The active line gets a `#f2e15c` bar at 18 percent opacity with a solid left edge. Window dots are `#ff5f57`, `#febc2e`, `#28c840`.
 
 ### Diagram language
 | Thing | Colour | Meaning |
@@ -124,14 +126,14 @@ Measured from the exact values above. AA needs 4.5:1 for normal text.
 | Body text, light | `#14181f` on `#f4f6fb` | 16.46:1 | Pass |
 | Muted text on page, light | `#5d6679` on `#f4f6fb` | 5.33:1 | Pass |
 | Muted text on card, light | `#5d6679` on `#ffffff` | 5.77:1 | Pass |
-| White on accent (nav, Play, lesson) | `#ffffff` on `#4c6ef5` | 4.32:1 | **Below 4.5:1** |
-| White on accent 2 | `#ffffff` on `#7c5cff` | 4.35:1 | **Below 4.5:1** |
+| White on gradient start (nav, Play, lesson) | `#ffffff` on `#3b5bdb` | 5.67:1 | Pass |
+| White on gradient end | `#ffffff` on `#6741d9` | 6.30:1 | Pass |
 | Body text, dark | `#e8ecf2` on `#0a0d14` | 16.39:1 | Pass |
 | Muted text on card, dark | `#97a3b6` on `#111622` | 7.08:1 | Pass |
 | Accent on page, dark | `#6c8bff` on `#0a0d14` | 6.27:1 | Pass |
 | Code text on panel | `#d6dde8` on `#0d1117` | 13.85:1 | Pass |
 | git keyword on panel | `#ff7b72` on `#0d1117` | 7.51:1 | Pass |
-| Line numbers on panel | `#566174` on `#0d1117` | 3.03:1 | **Below 4.5:1** |
+| Line numbers on panel | `#7d8aa0` on `#0d1117` | 5.42:1 | Pass |
 | main pill text | `#8fc1ff` on `#1d3a63` | 6.12:1 | Pass |
 | feature pill text | `#cfb3ff` on `#3b2a5e` | 6.88:1 | Pass |
 | HEAD pill text | `#e3f26b` on `#4a5a12` | 6.22:1 | Pass |
@@ -203,7 +205,11 @@ No web fonts are loaded, so the page is fast and works offline; it looks native 
 
 ## 11. Accessibility
 
-What is in place: real buttons for every action, `aria-current` on the active section and lesson, live regions for the caption and quiz feedback, an `aria-label` on each diagram, keyboard control (`Space`, arrows, `Esc`), light and dark themes that follow the system setting, reduced-motion support, and meaning that never relies on colour alone.
+- Text colours meet WCAG AA in both themes; `tests/contrast.test.mjs` reads the colours from `styles.css`.
+- A **Skip to content** link moves focus to the main area. The active section and lesson carry `aria-current="page"`.
+- Visible 3 px focus rings. In dialogs, `Esc` closes; the wizard focuses its first answer and works by keyboard alone.
+- `Space` plays or pauses a lesson, but on a focused button or link it presses that control.
+- Live regions for captions, quiz feedback, the terminal and toasts; an `aria-label` on each diagram; reduced-motion support; meaning never relies on colour alone.
 
 ## 12. Design decisions
 
@@ -215,10 +221,8 @@ What is in place: real buttons for every action, `aria-current` on the active se
 
 ## 13. Known gaps and next steps
 
-- **White text on the accent gradient is just below AA** (4.3:1 against the 4.5:1 target) on the active nav pill, Play button and active lesson. Darkening the accent to about `#4263eb` would fix it.
-- **Script line numbers are 3.0:1.** They are decorative, but lightening them a little would be kinder.
-- Lesson items use `role="tab"` without arrow-key navigation, and there is no skip link.
-- Focus rings rely on the browser default outside the inputs; a styled focus ring would match the theme.
+- Not yet tried with a real screen reader.
+- Diagram text is in English in every language.
 - No dedicated print stylesheet, so printing uses the screen layout.
 - No tablet-specific layout; tablets use the desktop or phone layout depending on width.
 
@@ -244,3 +248,12 @@ A new top-level section next to Learn, using the same split as the lessons: a **
 ![A predict-the-graph question](screenshots/quick-check.png)
 
 - **Quick checks** now span the full width of the lesson page and show "(2 of 3)". Kinds: multiple choice; **order** (tap commands into place, then Check); **spot the mistake** (tap a line of a dark transcript); **predict the graph** (tap one of three small dark commit graphs). Right answers turn green, wrong ones red. A wrong answer is added to the **review queue**, a dialog that serves the missed questions one at a time.
+
+## 16. Progress, offline and Hindi (Phase 4)
+
+- **Progress dialog:** opened from the progress pill. A Continue button, a summary line, the badge grid, then Download, Load from a file (asks before replacing) and Clear.
+- **Badges:** 10 cards with an icon, name and rule; locked ones show a padlock and say so to screen readers. Earning one shows a toast.
+- **Language select:** in the top bar, English or Hindi (beta). Changing it reloads the page.
+- **Update bar:** "New version ready" with a Reload to update button, under the top bar. It appears only when a newer offline copy is waiting.
+- **Skip link:** hidden until focused with the keyboard.
+- **Narrow phones:** at 420 px and below the logo is hidden and the top bar and bottom tabs tighten; at 350 px the name is hidden too.

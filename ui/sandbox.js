@@ -1,5 +1,6 @@
 // Sandbox section: a terminal wired to the mini Git engine, a live commit graph, and challenge mode.
-import {$} from './dom.js';
+import {$,copy} from './dom.js';
+import {t} from './i18n.js';
 import {run,completions} from '../engine/git/shell.js';
 import {summarize} from '../engine/git/commands.js';
 import {buildGraph} from '../engine/git/graph.js';
@@ -8,6 +9,8 @@ import {makeDrawer} from '../engine/render.js';
 import {buildPreset,PRESET_LABELS} from '../lessons/presets.js';
 import {CHALLENGES,LEVELS} from '../lessons/challenges.js';
 import {view} from './nav.js';
+import {checkBadges} from './profile.js';
+import {hashFor} from '../lessons/routes.js';
 
 const RK={'Safe':'Safe','Rewrites history':'Rew','Destructive':'Des'};   // safety label -> badge class
 const drawer=makeDrawer($('sb-lay'));
@@ -48,20 +51,20 @@ function loadScenario(id){
   scen=id;const ch=currentChallenge(),key=id.slice(id.indexOf(':')+1);
   repo=buildPreset(ch?ch.preset:key);hintN=0;
   out().textContent='';$('sb-hints').textContent='';$('sb-result').textContent='';
-  $('sb-actions').hidden=!ch;$('sb-hint').disabled=false;$('sb-hint').textContent='Show a hint';$('sb-pick').value=id;
-  $('sb-goal').textContent=ch?'Goal: '+ch.goal:'Free play: '+(PRESET_LABELS[key]||'')+'. Try any command, or type help.';
-  drawer.reset();line('o','Type a command and press Enter. Tab completes, the up arrow repeats.');refresh();
+  $('sb-actions').hidden=!ch;$('sb-hint').disabled=false;$('sb-hint').textContent=t('Show a hint');$('sb-pick').value=id;
+  $('sb-goal').textContent=ch?t('Goal: ')+ch.goal:t('Free play: ')+(PRESET_LABELS[key]||'')+t('. Try any command, or type help.');
+  drawer.reset();line('o',t('Type a command and press Enter. Tab completes, the up arrow repeats.'));refresh();
 }
 function checkRepo(){
   const ch=currentChallenge(),box=$('sb-result'),missing=ch.check(repo);box.textContent='';
   const p=document.createElement('p');
-  if(!missing.length){p.className='ok';p.textContent='\u2713 Challenge complete. Nice work!';box.append(p);DONE.add(ch.id);try{localStorage.setItem('ge-ch',JSON.stringify([...DONE]))}catch(e){}buildPicker();return}
-  p.className='bad';p.textContent='Not yet. Still to do:';const ul=document.createElement('ul');missing.forEach(m=>{const li=document.createElement('li');li.textContent=m;ul.append(li)});box.append(p,ul);
+  if(!missing.length){p.className='ok';p.textContent=t('\u2713 Challenge complete. Nice work!');box.append(p);DONE.add(ch.id);try{localStorage.setItem('ge-ch',JSON.stringify([...DONE]))}catch(e){}buildPicker();checkBadges();return}
+  p.className='bad';p.textContent=t('Not yet. Still to do:');const ul=document.createElement('ul');missing.forEach(m=>{const li=document.createElement('li');li.textContent=m;ul.append(li)});box.append(p,ul);
 }
 function nextHint(){
   const ch=currentChallenge();if(!ch||hintN>=ch.hints.length)return;
   const li=document.createElement('li');li.textContent=ch.hints[hintN++];$('sb-hints').append(li);
-  $('sb-hint').textContent=hintN<ch.hints.length?'Show another hint ('+hintN+' of '+ch.hints.length+')':'No more hints';$('sb-hint').disabled=hintN>=ch.hints.length;
+  $('sb-hint').textContent=hintN<ch.hints.length?t('Show another hint ({i} of {n})',{i:hintN,n:ch.hints.length}):t('No more hints');$('sb-hint').disabled=hintN>=ch.hints.length;
 }
 
 // ---- input: Enter runs, arrows repeat, Tab completes ----
@@ -79,7 +82,8 @@ function execute(v){
 }
 export function initSandbox(){
   buildPicker();loadScenario(scen);
-  $('sb-pick').onchange=()=>loadScenario($('sb-pick').value);
+  $('sb-pick').onchange=()=>{const h=hashFor.scenario($('sb-pick').value);location.hash===h?loadScenario($('sb-pick').value):location.hash=h};
+  $('sb-link').onclick=()=>{copy(location.origin+location.pathname+hashFor.scenario(scen));$('sb-link').textContent=t('Copied \u2713');setTimeout(()=>$('sb-link').textContent=t('Copy link'),1500)};
   $('sb-reset').onclick=()=>loadScenario(scen);
   $('sb-check').onclick=checkRepo;$('sb-hint').onclick=nextHint;
   $('sb-in').addEventListener('keydown',e=>{
@@ -93,6 +97,7 @@ export function initSandbox(){
 }
 
 // Open the Sandbox with a starting repo (used by the "Try this in the Sandbox" button on lessons).
-export function openSandbox(preset){
-  view('sandbox');loadScenario(preset.includes(':')?preset:'free:'+preset);$('sb-in').focus();
+export function openSandbox(preset,fromRoute){
+  const id=preset.includes(':')?preset:'free:'+preset;
+  view('sandbox');loadScenario(id);if(!fromRoute)history.replaceState(null,'',hashFor.scenario(id));$('sb-in').focus();
 }
