@@ -32,7 +32,7 @@ test('lesson overlay matches the lesson: one caption per step, same answer count
   for(const [id,o] of Object.entries(HI_LESSONS)){
     const l=LESSONS.find(x=>x.id===id);assert.ok(l,`unknown lesson ${id}`);
     assert.equal(o.caps.length,l.steps.length,`${id}: ${o.caps.length} captions for ${l.steps.length} steps`);
-    assert.equal(o.q.opts.length,l.quiz[0].opts.length);assert.ok(o.title&&o.sub&&o.when&&o.mist&&o.q.q&&o.q.why&&o.caps.every(Boolean));
+    assert.equal(o.q.opts.length,l.quiz[0].opts.length);assert.ok(o.title&&o.q.q&&o.q.why&&o.caps.every(Boolean),id);
   }
 });
 test('commands and code are never translated: Hindi text keeps git commands exactly as in English',()=>{
@@ -48,4 +48,14 @@ test('badges, sidebar groups and every wizard step note have Hindi text',async()
   assert.deepEqual(Object.keys(HI_BADGES).sort(),BADGES.map(b=>b.id).sort());
   for(const l of LESSONS)assert.ok(HI_GROUPS[l.group],`group ${l.group}`);
   for(const f of Object.values(FIXES))for(const [cmd,,note] of f.steps){assert.ok(HI_WIZARD.notes[note],`note: ${note}`);if(cmd.startsWith('('))assert.ok(HI_WIZARD.notes[cmd],cmd)}
+});
+test('every lesson has a Hindi title, captions and first question, with commands, flags and code unchanged',()=>{
+  const code=/git [a-z][a-z-]*|(?<![\w-])--?[a-z][a-z-]*(?![\w-])|HEAD(?:@\{\d+\}|~\d+)?|\$\{\{[^}]*\}\}|\b(?:on|runs-on|env):|[\w.-]*\.(?:txt|log|env|html|patch|gitignore)\b|v1\.0/g;
+  const keeps=(en,hi,where)=>{for(const c of en.match(code)||[])assert.ok(hi.includes(c),`${where}: "${c}" must stay in English`)};
+  for(const l of LESSONS){
+    const o=HI_LESSONS[l.id];assert.ok(o,`lesson ${l.id} has no Hindi`);
+    l.steps.forEach((s,i)=>keeps(s.c,o.caps[i],`${l.id} caption ${i}`));
+    keeps(l.quiz[0].q,o.q.q,`${l.id} question`);keeps(l.quiz[0].why,o.q.why,`${l.id} why`);
+    l.quiz[0].opts.forEach((opt,i)=>{if(/^git /.test(opt))assert.equal(o.q.opts[i],opt,`${l.id} option ${i}`)});
+  }
 });

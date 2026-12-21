@@ -73,7 +73,7 @@ Every lesson ends with a quick check (29 quick-check questions in all). Besides 
 - **Progress and badges:** the progress pill opens a dialog with 10 badges and lets you download your progress as a file, load it in another browser (this replaces what is there, after you confirm) or clear it.
 - **Finder feedback:** each answer shows the words it matched and asks "Did this help?". Questions it could not answer are listed on your device so you can copy them.
 - **Offline:** after the first visit the app works without a network and can be installed. When a new version is published, a "New version ready" bar offers to reload.
-- **Hindi (beta):** choose the language in the top bar. It covers the interface, the whole "I messed up" wizard and the first lesson. Other lessons, the command guide, examples, challenges, quizzes and finder questions stay in English, as do all commands and code. The translation still needs review by a native reader.
+- **Hindi (beta):** choose the language in the top bar. It covers the interface, the whole "I messed up" wizard, and every lesson’s title, captions and first quiz question. Lesson subtitles and tips (except in the first lesson), the command guide, examples, challenges, later quiz questions and finder questions stay in English, as do all commands and code. The translation still needs review by a native reader.
 
 ## Run it
 
