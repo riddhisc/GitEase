@@ -238,3 +238,13 @@ test('push tags: needs the remote, pushes one tag or all, repeat is up to date',
   assert.match(run(r,'git push origin v1.0').out.join(' '),/new tag.*v1.0/);assert.equal(r.remotes.origin.tags['v1.0'],r.tags['v1.0']);assert.equal(r.remotes.origin.tags['v1.1'],undefined);
   assert.match(run(r,'git push --tags').out.join(' '),/v1.1/);assert.match(run(r,'git push --tags').out[0],/up-to-date/);
 });
+
+test('stash before the first commit is a friendly error, with or without -u',async()=>{
+  const {createRepo}=await import('../engine/git/repo.js'),{run}=await import('../engine/git/shell.js');
+  for(const cmd of ['git stash','git stash -u','git stash push']){
+    const r=createRepo();run(r,'git init');run(r,'echo hi > a.txt');run(r,'git add a.txt');
+    const out=run(r,cmd);
+    assert.equal(out.err,'You do not have the initial commit yet');assert.ok(out.why);
+    assert.equal(r.work['a.txt'],'hi');assert.equal(r.stash.length,0);
+  }
+});

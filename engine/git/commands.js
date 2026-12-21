@@ -340,6 +340,7 @@ function stash(r,argv){
     if(sub==='pop')r.stash.splice(idx,1);
     return ok(['Applied stash@{'+idx+'}'+(sub==='pop'?' and dropped it':'')],'Your parked changes are back in your working folder.');
   }
+  if(!headHash(r))return fail('You do not have the initial commit yet','A stash is saved on top of a commit. Make your first commit with `git add .` then `git commit -m "message"`, and stash after that.');
   const wt={};for(const p of Object.keys(r.index))if(r.work[p]!==undefined)wt[p]=r.work[p];
   const untracked=flags['-u']||flags['--include-untracked']?Object.fromEntries(Object.entries(r.work).filter(([p])=>r.index[p]===undefined&&!isIgnored(r,p))):{};
   if(!dirtyPaths(r).length&&!Object.keys(untracked).length)return fail('No local changes to save','Nothing to stash: your tracked files match the last commit. (New untracked files need `git stash -u`.)');
