@@ -11,12 +11,12 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: pages
-  cancel-in-progress: false
-
 jobs:
   test:
+    # Its own group, so pull-request tests never queue behind a deploy. A newer push to a PR cancels the older run.
+    concurrency:
+      group: test-${{ github.event_name }}-${{ github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -29,6 +29,10 @@ jobs:
   deploy:
     if: github.event_name == 'push'
     needs: test
+    # One Pages deployment at a time, and never cancel one half way through.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     permissions:
       contents: read

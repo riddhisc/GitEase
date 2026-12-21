@@ -1,0 +1,13 @@
+// The workflow: pull-request tests must not share a queue with deploys.
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+
+const yml=readFileSync(new URL('../.github/workflows/ci.yml',import.meta.url),'utf8').replace(/\r/g,'');
+const [top,jobs]=yml.split('\njobs:\n'),testJob=jobs.split('\n  deploy:\n')[0],deploy=jobs.split('\n  deploy:\n')[1];
+
+test('no workflow-wide concurrency group',()=>assert.doesNotMatch(top,/^concurrency:/m));
+test('tests and deploy queue separately; a deploy is never cancelled',()=>{
+  assert.match(testJob,/concurrency:\n\s+group: test-\$\{\{ github\.event_name \}\}-\$\{\{ github\.ref \}\}/);
+  assert.match(deploy,/concurrency:\n\s+group: pages\n\s+cancel-in-progress: false/);
+});
