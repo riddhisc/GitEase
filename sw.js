@@ -39,6 +39,7 @@ const PRECACHE=[
   "finder/intents.js",
   "finder/matcher.js",
   "finder/misses.js",
+  "finder/suggest.js",
   "ui/dom.js",
   "ui/finder-ui.js",
   "ui/i18n.js",

@@ -217,3 +217,14 @@ const NEW6=[
  ['whats a pul request i am new and confused','GitHub \u2192 Pull requests'],
 ];
 for(const [q,c] of NEW6)test(`"${q}" -> ${c}`,()=>{const got=top(q);assert.ok(c.endsWith('$')?got===c.slice(0,-1):got?.startsWith(c),`got ${got}`)});
+
+test('a question with no match gets three working suggestions, closest first',async()=>{
+  const {suggest,EXAMPLES}=await import('../finder/suggest.js');
+  assert.equal(suggest('zzz qqq').length,3);assert.equal(new Set(suggest('')).size,3);
+  assert.equal(suggest('my branch is purple')[0].includes('branch'),true);
+  for(const e of EXAMPLES)assert.ok(search(e).length,`example has no answer: ${e}`);
+});
+test('the finder screen saves an unanswered question only when "Report this question" is pressed',async()=>{
+  const {readFileSync}=await import('node:fs'),src=readFileSync(new URL('../ui/finder-ui.js',import.meta.url),'utf8');
+  assert.match(src,/rep\.onclick=\(\)=>\{saveMiss\(q\)/);assert.doesNotMatch(src,/!res\.length\)\{saveMiss/);
+});

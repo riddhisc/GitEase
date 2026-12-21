@@ -3,6 +3,7 @@ import {$,copy} from './dom.js';
 import {t} from './i18n.js';
 import {search} from '../finder/matcher.js';
 import {addMiss,cleanMisses} from '../finder/misses.js';
+import {suggest} from '../finder/suggest.js';
 
 const RK={'Safe':'Safe','Rewrites history':'Rew','Destructive':'Des'};  // safety label -> badge class
 
@@ -22,9 +23,18 @@ function helpRow(box,q){
   yes.onclick=()=>{row.textContent=t('Thanks!')};
   no.onclick=()=>{saveMiss(q);row.textContent=t('Thanks. Your question was saved on this device so the finder can learn it.')};
 }
-function run(){const res=search($('q').value);if(res===null)return;
+// Nothing matched: offer three questions that do work, and let the person keep theirs. Nothing is saved unless they ask.
+function noMatch(box,q){
+  const msg=document.createElement('p'),ex=document.createElement('div'),rep=document.createElement('button'),note=document.createElement('p');
+  msg.textContent=t('I am not sure which command fits. Try words like undo, lost, branch, push, stash or conflict, or tap one of the examples above.');
+  ex.className='chips';suggest(q).forEach(s=>{const b=document.createElement('button');b.textContent=s;b.onclick=()=>{$('q').value=s;run()};ex.append(b)});
+  rep.className='btn';rep.id='report';rep.textContent=t('Report this question');note.setAttribute('role','status');
+  rep.onclick=()=>{saveMiss(q);rep.disabled=true;note.textContent=t('Added to the saved questions below. It stays on this device; nothing is sent.')};
+  box.append(msg,ex,rep,note);
+}
+function run(){const q=$('q').value;if(!q.trim())return;const res=search(q)||[];
  const box=$('ans');box.hidden=false;box.textContent='';
- if(!res.length){saveMiss($('q').value);box.textContent=t('I am not sure which command fits. Try words like undo, lost, branch, push, stash or conflict, or tap one of the examples above.');return}
+ if(!res.length){noMatch(box,q);return}
  res.forEach((x,n)=>card(box,x.intent,t(n?'Could also mean':'Best match'),x.matched));helpRow(box,$('q').value)}
 
 export function initFinder(){
