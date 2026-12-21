@@ -63,7 +63,7 @@ const MORE=[
   ['throw away all my changes','git restore .'],
   ['i cannot push to main because the branch is protected','git switch -c my-change'],
   ['what is continuous integration','.github/workflows/ci.yml'],
-  ['how do i tag a version','git tag v1.0'],
+  ['how do i tag a version','git tag -a v1.0 -m "Release 1.0"'],
   ['how do i fork a repo','git remote add upstream <original-url>'],
   ['i pushed my api key to github','# 1. revoke the key on the service and make a new one'],
   ['how do I push a tag','git push origin v1.0'],
@@ -81,3 +81,69 @@ test('every answer says which of your words it matched',()=>{
 test('ties go to the answer that explains more of your words',()=>{
   const r=search('patch does not apply');assert.equal(r[0].intent[1].split('\n')[0],'git apply --check fix.patch');assert.ok(r[0].matched.length>=3);
 });
+
+// ---- Phase 5: 40 phrasings written before the intents were changed (21 of them failed at first) ----
+// Each expected value is how the first line of the first answer must begin.
+const NEW40=[
+ ['i forgot to add a file to my last commit','git add <file>'],
+ ['oops left one file out of the commit i just made','git add <file>'],
+ ['commited but styles.css wasnt included, how do i sneek it in','git add <file>'],
+ ['how can i compare two branches','git diff main..'],
+ ['whats diffrent between my branch and main','git diff main..'],
+ ['i want to see which commits are on feature but not on main','git log main..'],
+ ['my commits show the wrong name on them','git config user.name'],
+ ['change author name','git config user.name'],
+ ['git is using my collegues email for my commit how to fix','git config user.name'],
+ ['what is a pull request','GitHub \u2192 Pull requests'],
+ ['someone told me to open a PR but i dont get what that even is','GitHub \u2192 Pull requests'],
+ ['how do i tag a release','git tag -a'],
+ ['i want to mark this version as v2.0 and put it on github','git tag -a'],
+ ['i accidently deleted a file and want it back','git restore <file>'],
+ ['undo all the changes i made to one file i didnt commit yet','git restore <file>'],
+ ['so i was working and then realised im on main instead of my own branch and already commited there','git switch -c correct-branch'],
+ ['how to make a new brnach and move to it','git switch -c <name>'],
+ ['my push got rejcted and it says fetch first','git pull'],
+ ['i need to put my half done work aside for a minute','git stash -u'],
+ ['where did my stashed changes go, i want them back','git stash pop'],
+ ['i did git add on the wrong file','git restore --staged'],
+ ['fix a speling mistake in my last commit mesage','git commit --amend -m'],
+ ['the last commit was a mistake but keep my code','git reset --soft'],
+ ['throw away the last commit completely including the changes','git reset --hard HEAD~1'],
+ ['undo something i already pushed without breaking it for my team','git revert'],
+ ['i did a reset hard and now all my work is gone please help','git reflog'],
+ ['i removed a branch by mistake','git reflog'],
+ ['merge has conflicts and i just want to cancel the whole thing','git merge --abort'],
+ ['stuck in the middle of a rebase and scared, get me out','git rebase --abort'],
+ ['it says i am in detached head what does that mean','git switch -c <new-branch>'],
+ ['i commited my password by accident','# 1. revoke the key'],
+ ['stop git from tracking node_modules','git rm --cached'],
+ ['show me the histroy of commits','git log --oneline'],
+ ['what files have i changed since last time','git status'],
+ ['how do i get the latest changes from my teammates','git pull'],
+ ['i want just one commit from another branch not the whole thing','git cherry-pick'],
+ ['how do i download a project from github for the first time','git clone'],
+ ['bring main changes into my feature branch','git merge'],
+ ['delete a branch on github not just my laptop','git push origin --delete'],
+ ['rename the branch im on','git branch -m'],
+];
+for(const [q,cmd] of NEW40)test(`"${q}" -> ${cmd}`,()=>assert.ok(top(q)?.startsWith(cmd),`got ${top(q)}`));
+const ASKED=[['I forgot to add a file to my last commit',['git add','git commit --amend --no-edit']],['compare two branches',['git diff main..','git log main..']],['change author name',['git commit --amend --reset-author','git config user.name']],['tag a release',['git tag -a','git push']]];
+for(const [q,parts] of ASKED)test(`"${q}": the answer has ${parts.join(' and ')}, in a runnable order`,()=>{const cmd=search(q)[0].intent[1];for(const p of parts)assert.ok(cmd.includes(p),cmd)});
+test('"what is a pull request" explains it and does not offer a push',()=>{const a=search('what is a pull request')[0].intent;assert.doesNotMatch(a[1],/git push/);assert.match(a[2],/not a Git command/)});
+test('every "forgot a file" wording goes on to amend the commit',()=>{for(const [q,c] of NEW40)if(c==='git add <file>')assert.match(search(q)[0].intent[1],/git commit --amend --no-edit/)});
+
+// ---- Known gaps: real questions the finder still gets wrong. Skipped, not hidden; remove `skip` when one is fixed. ----
+const GAPS=[
+  ['negation is ignored','do not delete my branch, just rename it','git branch -m'],
+  ['negation is ignored, and the answer deletes files','i dont want to lose my changes but need a clean folder','git stash -u'],
+  ['only English words are read','मेरा आखिरी कमिट कैसे हटाऊं','git reset'],
+  ['two tasks in one question','cherry pick and then push it','git cherry-pick'],
+  ['"put it online" has no Git word','put it online','git push'],
+  ['repository settings are not covered','how do i make my repo private','GitHub'],
+  ['"save my work" is too vague to match','save my work','git add'],
+  ['a typo in "undo" is too short to correct','unto my last comit','git reset --soft'],
+  ['splitting a commit is not covered','split one commit into two','git reset'],
+  ['signing is not covered','sign my commits','git commit -S'],
+  ['finding who deleted a file is not covered','see who deleted a file','git log'],
+];
+for(const [why,q,cmd] of GAPS)test(`known gap (${why}): "${q}"`,{skip:why},()=>assert.ok(top(q)?.startsWith(cmd),`got ${top(q)}`));
