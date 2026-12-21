@@ -248,3 +248,12 @@ test('stash before the first commit is a friendly error, with or without -u',asy
     assert.equal(r.work['a.txt'],'hi');assert.equal(r.stash.length,0);
   }
 });
+
+test('reserved JavaScript names are refused politely, but are fine inside messages and text',async()=>{
+  const {createRepo}=await import('../engine/git/repo.js'),{run}=await import('../engine/git/shell.js');
+  const r=createRepo();run(r,'git init');
+  for(const cmd of ['cat constructor','echo x > __proto__','git branch toString','git switch -c valueOf','git push constructor main','git log constructor~1'])
+    assert.match(run(r,cmd).err||'',/cannot use the name/,cmd);
+  assert.equal(run(r,'echo constructor > a.txt').err,undefined);
+  run(r,'git add a.txt');assert.equal(run(r,'git commit -m constructor').err,undefined);
+});

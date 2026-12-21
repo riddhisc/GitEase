@@ -37,11 +37,22 @@ export function riskOf(r,argv){
 }
 
 const res=(cmd,o)=>({cmd,out:[],...o});
+
+// Names such as "constructor" or "__proto__" are built into every JavaScript object, so the engine cannot
+// store a file, branch, tag or remote under them. Commit messages and echoed text may say anything.
+const reserved=w=>w.split(/\.\.|@\{|[~^:=\/]/).some(part=>part in {});
+function reservedName(cmd,a,redirect){
+  if(cmd==='echo')return redirect&&redirect.file&&reserved(redirect.file)?redirect.file:undefined;
+  const takesMessage=cmd==='git'&&['commit','merge','tag','stash'].includes(a[0]);   // elsewhere -m is not followed by free text
+  return a.find((w,i)=>!(takesMessage&&(/^(-[a-z]*m|--message)$/.test(a[i-1])||w.startsWith('--message=')))&&reserved(w));
+}
 export function run(repo,line){
   const toks=tokenize(line.trim());
   if(!toks.length)return res('',{risk:null});
   const ri=toks.findIndex(t=>t.op),redirect=ri>=0?{mode:toks[ri].v,file:toks[ri+1]&&toks[ri+1].v}:null;
   const argv=(ri>=0?toks.slice(0,ri):toks).map(t=>t.v),[cmd,...a]=argv,w=repo.work;
+  const bad=reservedName(cmd,a,redirect);
+  if(bad!==undefined)return res(cmd,{err:"error: the sandbox cannot use the name '"+bad+"'",why:'Real Git has no problem with it, but this practice sandbox reserves that word. Pick another name.',risk:'Safe'});
   switch(cmd){
     case 'git':{const risk=riskOf(repo,a);return {cmd,risk,...git(repo,a)}}
     case 'echo':{
