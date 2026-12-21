@@ -140,7 +140,8 @@ It also works on Vercel or Netlify: import the repository and leave the build co
 1. ✅ Foundation: modules, tests, CI, metadata
 2. ✅ Mini Git engine, Sandbox terminal and challenge mode
 3. ✅ "I messed up" rescue wizard, eight new lessons and richer quick checks
-4. ✅ Polish: finder feedback, badges, offline PWA, deep links, Hindi (beta), accessibility pass (this release)
+4. ✅ Polish: finder feedback, badges, offline PWA, deep links, Hindi (beta), accessibility pass
+5. ✅ Hardening: fuzz-tested engine, wider finder coverage, Hindi for every lesson (beta) (this release)
 
 ## Contributing
 

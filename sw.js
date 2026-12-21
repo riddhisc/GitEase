@@ -1,7 +1,7 @@
 // GitEase service worker: caches the whole app so it works offline.
 // Bump VERSION (and package.json) whenever any cached file changes; the page then offers a one-click "Reload to update".
 // tests/pwa.test.mjs fails if a file under engine/, lessons/, finder/, ui/ or i18n/ is missing from PRECACHE.
-const VERSION='gitease-4.0.0';
+const VERSION='gitease-5.0.0';
 const PRECACHE=[
   "./",
   "index.html",
