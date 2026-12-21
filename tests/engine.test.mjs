@@ -257,3 +257,16 @@ test('reserved JavaScript names are refused politely, but are fine inside messag
   assert.equal(run(r,'echo constructor > a.txt').err,undefined);
   run(r,'git add a.txt');assert.equal(run(r,'git commit -m constructor').err,undefined);
 });
+
+test('echo > is Destructive only when it overwrites uncommitted changes',async()=>{
+  const {createRepo}=await import('../engine/git/repo.js'),{run}=await import('../engine/git/shell.js');
+  const r=createRepo(),risk=c=>run(r,c).risk;
+  run(r,'echo one > a.txt');assert.equal(risk('echo two > a.txt'),'Safe','no repository yet');
+  run(r,'git init');assert.equal(risk('echo three > a.txt'),'Safe','untracked');
+  run(r,'git add a.txt');assert.equal(risk('echo four > a.txt'),'Destructive','staged, never committed');
+  run(r,'git commit -am first');assert.equal(risk('echo five > a.txt'),'Safe','clean');
+  assert.equal(risk('echo six > a.txt'),'Destructive','edited');
+  assert.equal(risk('echo six > a.txt'),'Safe','same text loses nothing');
+  assert.equal(risk('echo more >> a.txt'),'Safe','appending');
+  run(r,'git add a.txt');assert.equal(risk('echo seven > a.txt'),'Destructive','staged edit');
+});

@@ -1,7 +1,7 @@
 // The sandbox "terminal": a few file commands (ls, cat, echo, touch, rm, mv) plus git, with a safety label per command.
 // run(repo, line) -> {cmd, out, err?, why?, info?, risk, clear?, conflict?}
 import {git,SUBCOMMANDS} from './commands.js';
-import {resolve} from './repo.js';
+import {resolve,headTree} from './repo.js';
 
 const SHELL=['ls','cat','echo','touch','rm','mv','clear','help'];
 
@@ -36,6 +36,12 @@ export function riskOf(r,argv){
   }
 }
 
+// Would replacing this file throw away changes that are not in a commit? Untracked and clean files do not count.
+function losesWork(r,file,text){
+  const staged=r.index[file];
+  return staged!==undefined&&r.work[file]!==text&&(r.work[file]!==staged||staged!==headTree(r)[file]);
+}
+
 const res=(cmd,o)=>({cmd,out:[],...o});
 
 // Names such as "constructor" or "__proto__" are built into every JavaScript object, so the engine cannot
@@ -60,8 +66,9 @@ export function run(repo,line){
       if(!redirect)return res(cmd,{out:[text],risk:'Safe'});
       if(!redirect.file)return res(cmd,{err:'syntax error: missing file name after '+redirect.mode,why:'Write the file name after the arrow, for example echo "hello" > notes.txt.',risk:'Safe'});
       const had=w[redirect.file]!==undefined;
+      const risk=redirect.mode==='>'&&had&&losesWork(repo,redirect.file,text)?'Destructive':'Safe';
       w[redirect.file]=redirect.mode==='>>'&&had?w[redirect.file]+'\n'+text:text;
-      return res(cmd,{risk:redirect.mode==='>'&&had?'Destructive':'Safe',info:redirect.mode==='>'&&had?'> replaced everything that was in the file. Use >> to add a line instead.':undefined});
+      return res(cmd,{risk,info:redirect.mode==='>'&&had?'> replaced everything that was in the file. Use >> to add a line instead.':undefined});
     }
     case 'cat':{
       if(!a.length)return res(cmd,{err:'cat: missing file name',why:'Say which file to show, for example cat notes.txt.',risk:'Safe'});
