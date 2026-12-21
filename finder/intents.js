@@ -95,6 +95,7 @@ export const INTENTS=[
 [K('save work|save my changes|save progress|save progres|save today|save what did|save did today'),'git add .\ngit commit -m \"describe what you did\"','Saves a snapshot of your work on this computer. Use git push afterwards to copy it to GitHub.',S,'Check git status first, so you do not commit passwords or huge files.'],
 [K('wont let switch|wont let change branch|will not let change branch|will not let switch|cannot switch|cant switch|wont let checkout|switch overwritten|local changes would be overwritten|switch keepwork|change branch keepwork'),'git stash\ngit switch <branch>\ngit stash pop\n# if new files still block the switch: git stash -u','Git refuses to switch when that would overwrite your edits. Stash shelves them, you switch, and pop brings them back.',S,'Forgotten stashes hide your work. Check git stash list.'],
 [K('wrong email|email commit|commit wrong email|email wrong|work email|colleague email'),'git config user.email \"you@example.com\"\ngit commit --amend --reset-author --no-edit','Sets the email for this repository, then rewrites the last commit with it. Use the email on your GitHub account.',R,'This changes only the last commit. Do not rewrite commits you already pushed to a shared branch.'],
+[K('copy repo to account|copy someone repo to account|fork repo|make own copy repo'),'GitHub \u2192 open the repo \u2192 Fork\ngit clone <your-fork-url>\ngit remote add upstream <original-url>','Fork makes your own copy on your GitHub account. Clone that copy, then add the original so you can get its updates.',S,'Cloning the original instead of your fork means your push will be refused.'],
 ];
 
 // Tuning added after the table was first written. Kept explicit so behaviour stays identical to earlier releases.
@@ -103,3 +104,14 @@ INTENTS[4][0]=K('lost|recover|gone after|get back|reflog|reset hard');      // l
 INTENTS[9][0].push('merge conflict','conflict help');                       // merge conflict -> abort
 INTENTS[7][0].push('stash');                                                // "what does stash do"
 INTENTS[19][0]=K('lost branch|recover branch|branch back|wrong delete branch'); // deleted a branch by accident
+// Phase 6: everyday wording found by testing 40 new beginner phrasings.
+INTENTS[17][0].push('begin using git','start using git','use git in folder');
+INTENTS[35][0].push('push refused','remote newer','remote has newer');
+INTENTS[16][0].push('newest changes','changes onto computer');
+INTENTS[68][0].push('weird marks','strange marks','marks in file');
+INTENTS[19][0].push('delete branch had','deleted branch had work');
+INTENTS[4][0].push('reset dissapeared','reset commit disappeared');
+INTENTS[3][0].push('everyone already has','take back commit everyone');
+INTENTS[6][0].push('out of git add','take out of add');
+INTENTS[40][0].push('which commit broke','find commit broke');
+INTENTS[74][0].push('what pul request','pul request');

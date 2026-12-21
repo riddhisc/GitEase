@@ -171,3 +171,49 @@ test('negated questions are never answered with anything destructive, in any of 
     for(const x of search(q)||[])assert.ok(!destroys(x.intent),`${q} -> ${x.intent[1]}`);
 });
 test('without a negation the delete answers are still offered',()=>assert.ok(destroys(search('delete my branch')[0].intent)));
+
+// ---- Phase 6: 40 new beginner phrasings, written before the finder was changed (25 of them failed at first) ----
+// A trailing $ means the whole first line must match.
+const NEW6=[
+ ['i only want the config file thats on the other branch not everything','git restore --source=<branch>'],
+ ['can i grab just header.js from my frends branch','git restore --source=<branch>'],
+ ['ok so its all done, how do i get it up on github so ppl can see','git push'],
+ ['i wanna send my stuf to github','git push'],
+ ['how do i save wat i did today','git add'],
+ ['save my progres before i close the laptop','git add'],
+ ['dont delete anything pls, i just want to unstage a file','git restore --staged'],
+ ['i dont want to delete the file just stop git tracking it','git rm --cached'],
+ ['how do i switch branch without losing my edits','git stash'],
+ ['i do not want to lose my work but i have to change branch now','git stash'],
+ ['never want to loose my changes, how do i put them aside','git stash'],
+ ['git will not let me change branch it keeps complaining','git stash$'],
+ ['cant switch to main, it says my local changes would be overwriten','git stash$'],
+ ['why wont git let me checkout the other branch','git stash$'],
+ ['my commit has the wrong email on it','git config user.email'],
+ ['oh no i used my work emial for that commit','git config user.email'],
+ ['github doesnt show my commits as mine, i think the email is wrong','git config user.email'],
+ ['how do i begin using git in my folder','git init'],
+ ['whats the comand to see wats changed in my files','git diff'],
+ ['show me a list of my old comits','git log --oneline'],
+ ['i made a typo in the mesage of my last comit','git commit --amend -m'],
+ ['how do i make a brnach for my new feature','git switch -c <name>'],
+ ['i want to join my feature brach into main','git merge'],
+ ['the push was refused becuase the remote has newer stuff','git pull'],
+ ['how to get my friends newest changes onto my computer','git pull'],
+ ['i acidentally added a huge video file and github rejects it, file too big','git rm --cached <bigfile>'],
+ ['there are weird <<<<<<< marks in my file what are these','cat app.txt'],
+ ['my website on github pages still shows the old version','GitHub'],
+ ['the green tick is a red x now and the action failed','GitHub'],
+ ['how do i copy someones repo to my acount to work on it','GitHub \u2192 open the repo'],
+ ['i want to clone my classmates project to my pc','git clone'],
+ ['how do i change the name of my brnach','git branch -m'],
+ ['plz help i deleted my branch and it had all my work','git reflog'],
+ ['i did git reset and my commits dissapeared','git reflog'],
+ ['i want to take back a commit that everyone already has','git revert'],
+ ['how do i take a file out of git add before commiting','git restore --staged'],
+ ['i want to see who edited line 20','git blame'],
+ ['how can i find which commit broke the login page','git bisect'],
+ ['git says fatal not a git repositry what do i do','git init'],
+ ['whats a pul request i am new and confused','GitHub \u2192 Pull requests'],
+];
+for(const [q,c] of NEW6)test(`"${q}" -> ${c}`,()=>{const got=top(q);assert.ok(c.endsWith('$')?got===c.slice(0,-1):got?.startsWith(c),`got ${got}`)});
