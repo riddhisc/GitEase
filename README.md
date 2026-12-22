@@ -132,7 +132,7 @@ It also works on Vercel or Netlify: import the repository and leave the build co
 
 - Everything is simulated; no real Git runs. Diagrams are simplified.
 - The Sandbox covers the commands above, plus `.gitignore` and `git rm`. It does not support `rebase -i`, `clean`, `bisect`, `config`, `clone`, or reverting and cherry-picking merge commits, and the remote is a single simulated one with no other users. Files are plain text in one flat folder.
-- Hindi is partial and in beta. The Finder understands a small list of Hindi words (`finder/hindi.js`, not yet reviewed by a native reader); its answers stay in English. The three newest lessons are English only for now.
+- Hindi is partial and in beta. The Finder understands a small list of Hindi words (`finder/hindi.js`, not yet reviewed by a native reader); its answers stay in English. The seven newest lessons are English only for now.
 - Signing and Git LFS in the Sandbox are simulations: there are no real keys or LFS server, and `git bisect run` is not available.
 - Progress lives in one browser; use the download and load buttons to move it.
 - The finder uses built-in rules, so an unusual wording can miss. It then suggests words to try.
@@ -146,7 +146,8 @@ It also works on Vercel or Netlify: import the repository and leave the build co
 5. ✅ Hardening: fuzz-tested engine, wider finder coverage, Hindi for every lesson (beta)
 6. ✅ Finder depth: handles "don't delete" style questions, suggests examples when nothing matches, first-visit card
 7. ✅ New lessons (bisect, signing commits, Git LFS) with Sandbox support, two-part and Hindi questions in the Finder
-8. ✅ Finder gaps closed: counts ("last 3 commits"), concept answers (HEAD, merge vs rebase), refused commands ("never use reset"), force push, git mv, dropped stash (this release)
+8. ✅ Finder gaps closed: counts ("last 3 commits"), concept answers (HEAD, merge vs rebase), refused commands ("never use reset"), force push, git mv, dropped stash
+9. ✅ More content: four lessons (squash commits, fast-forward merges, git clean, undo a merge), `git clean` in the Sandbox, four challenges and the Finder answers to match (this release)
 
 ## Contributing
 
