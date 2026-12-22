@@ -16,7 +16,7 @@ const CASES=[
   ['how do I undo git add?','git restore --staged <file>'],
   ['i lost my commits after reset','git reflog'],
   ['i accidentally deleted a branch','git reflog'],
-  ['how to squash commits','git rebase -i HEAD~3'],
+  ['how to squash commits','git reset --soft HEAD~3'],
   ['my gitignore is not working','git rm -r --cached .'],
   ['difference between pull and fetch','git fetch   # look, change nothing'],
   ['fatal: not a git repository','git init'],
@@ -364,3 +364,24 @@ const GAPS8=[
   ['comparing with an older commit is not covered','compare my file with the one from 3 commits ago','git diff HEAD~3'],
 ];
 for(const [why,q,cmd] of GAPS8)test(`known gap (${why}): "${q}"`,{skip:why},()=>assert.ok(top(q)?.startsWith(cmd),`got ${top(q)}`));
+
+// ---- Phase 9: 16 held-out phrasings for the new lessons, written before the finder was changed (14 of them failed at first) ----
+const NEW9=[
+ ['i merged the wrong branch into main how do i undo it','git reset --hard ORIG_HEAD'],
+ ['undo a merge that i havent pushed yet','git reset --hard ORIG_HEAD'],
+ ['take back my merge','git reset --hard ORIG_HEAD'],
+ ['oops merged feature into main by mistake','git reset --hard ORIG_HEAD'],
+ ['i already pushed the merge and now need to undo it','git revert -m 1'],
+ ['what is a fast forward merge','# fast-forward'],
+ ['why did git not make a merge commit','# fast-forward'],
+ ['i want a merge commit even when a fast forward is possible','git merge --no-ff'],
+ ['how do i force a merge commit','git merge --no-ff'],
+ ['how do i get rid of files git doesnt track','git clean -n'],
+ ['remove build.log and other junk files from my folder that arent in git','git clean -n'],
+ ['git clean says refusing to clean','git clean -n'],
+ ['what is orig_head','# ORIG_HEAD'],
+ ['how do i see only the merge commits','git log --merges'],
+ ['squash my commits before the pull request','git reset --soft'],
+ ['turn my wip commits into one commit','git reset --soft'],
+];
+for(const [q,c] of NEW9)test(`"${q}" -> ${c}`,()=>assert.ok(top(q)?.startsWith(c),`got ${top(q)}`));
