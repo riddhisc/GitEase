@@ -134,16 +134,7 @@ test('"what is a pull request" explains it and does not offer a push',()=>{const
 test('every "forgot a file" wording goes on to amend the commit',()=>{for(const [q,c] of NEW40)if(c==='git add <file>')assert.match(search(q)[0].intent[1],/git commit --amend --no-edit/)});
 
 // ---- Known gaps: real questions the finder still gets wrong. Skipped, not hidden; remove `skip` when one is fixed. ----
-const GAPS=[
-  ['a number such as "last 2 commits" is ignored, so the answer is for one commit','delete the last 2 commits','git reset --hard HEAD~2'],
-  ['"what is the difference" questions get a command, not an explanation','what is the difference between merge and rebase','# merge vs rebase'],
-  ['a flag typed in the question confuses the match','git push --force or not','git push --force-with-lease'],
-  ['concept questions with no command word get no answer','what does HEAD mean','# HEAD'],
-  ['renaming a file with git mv is not covered','how do I rename a file in git','git mv'],
-  ['recovering a dropped stash is not covered','how do i undo git stash drop','git fsck'],
-  ['only delete/lose-style verbs are treated as negated','never use git reset on my branch','git revert'],
-];
-for(const [why,q,cmd] of GAPS)test(`known gap (${why}): "${q}"`,{skip:why},()=>assert.ok(top(q)?.startsWith(cmd),`got ${top(q)}`));
+// (All earlier known gaps are now normal tests; see FIXED8 near the end of this file.)
 
 // ---- Phase 6: former gaps ----
 const FIXED=[
@@ -301,3 +292,75 @@ test('Hindi filler words and nukta spellings do not change the answer',()=>{
   assert.equal(top('फ़ाइल पुरानी वापस'),top('फाइल पुरानी वापस'));
   assert.ok(!search('हेलो')?.length);   // nothing it knows: the finder still falls back to its no-match panel
 });
+
+// ---- Phase 8: the seven known gaps, now normal tests ----
+const FIXED8=[
+  ['delete the last 2 commits','git reset --hard HEAD~2'],
+  ['what is the difference between merge and rebase','# merge vs rebase'],
+  ['git push --force or not','git push --force-with-lease'],
+  ['what does HEAD mean','# HEAD'],
+  ['how do I rename a file in git','git mv'],
+  ['how do i undo git stash drop','git fsck'],
+  ['never use git reset on my branch','git revert'],
+];
+for(const [q,c] of FIXED8)test(`former gap: "${q}" -> ${c}`,()=>assert.ok(top(q)?.startsWith(c),`got ${top(q)}`));
+
+// ---- Phase 8: 24 held-out phrasings, written before the finder was changed (all 24 failed at first) ----
+const NEW8=[
+ ['remove the last 3 commits','git reset --hard HEAD~3'],
+ ['throw away the last two commits','git reset --hard HEAD~2'],
+ ['undo my last 4 commits but keep the work','git reset --soft HEAD~4'],
+ ['merge versus rebase whats the difference','# merge vs rebase'],
+ ['difference between reset and revert','# reset vs revert'],
+ ['fetch or pull which one should i use','git fetch'],
+ ['switch vs checkout what changed','# switch vs checkout'],
+ ['is it ok to force push','git push --force-with-lease'],
+ ['when should i use push force','git push --force-with-lease'],
+ ['git push -f is it dangerous','git push --force-with-lease'],
+ ['what is HEAD in git','# HEAD'],
+ ['whats head pointing at','# HEAD'],
+ ['i keep seeing HEAD everywhere what is it','# HEAD'],
+ ['how to rename a file without losing history','git mv'],
+ ['i want to move a file to another folder in git','git mv'],
+ ['rename readme.md to readme.txt in git','git mv'],
+ ['i dropped my stash by mistake','git fsck'],
+ ['recover a dropped stash','git fsck'],
+ ['stash pop deleted my stash and now the changes are gone','git fsck'],
+ ['dont use rebase, i want something safer','git merge'],
+ ['is there another way to undo a commit without reset','git revert'],
+ ['i do not want to use git reset','git revert'],
+ ['what does HEAD~1 mean','# HEAD'],
+ ['delete my last 5 commits','git reset --hard HEAD~5'],
+];
+for(const [q,c] of NEW8)test(`"${q}" -> ${c}`,()=>{const got=top(q);assert.ok(c.endsWith('$')?got===c.slice(0,-1):got?.startsWith(c),`got ${got}`)});
+test('a count in the question is used: last 2, 3 or five commits',()=>{
+  assert.match(search('delete the last 2 commits')[0].intent[1],/HEAD~2/);
+  assert.match(search('undo my last four commits but keep the work')[0].intent[1],/HEAD~4/);
+  assert.match(search('remove the last 3 commits')[0].intent[2],/last 3 commits/);
+  assert.match(search('delete the last commit')[0].intent[1],/HEAD~1/);          // no number: unchanged
+  assert.match(search('squash my last 3 commits')[0].intent[1],/HEAD~3/);        // intents that already carry a number are left alone
+});
+test('a command the person refuses is never suggested, and an alternative is',()=>{
+  for(const [q,avoid] of [['never use git reset','git reset'],['dont use rebase please','git rebase'],['i do not want to force push','--force'],['undo a commit without reset','git reset'],['without amend how do i fix my message','--amend']])
+    for(const x of search(q)||[])assert.ok(!x.intent[1].includes(avoid),`${q} -> ${x.intent[1]}`);
+  assert.ok(search('dont use rebase i want something safer').length>0);
+});
+
+test('keeping work: "but not the changes" gives the soft reset with the right count, never the hard one',()=>{
+  const c=search('how do i delete the last 3 commits but not the changes')[0].intent[1];assert.equal(c,'git reset --soft HEAD~3');
+  for(const x of search('undo the last 2 commits and keep my work'))assert.ok(!destroys(x.intent),x.intent[1]);
+});
+test('removing a file from the last commit does not suggest throwing the commit away',()=>{
+  assert.ok(top('remove a file from the last commit').startsWith('git rm --cached <file>'));
+  assert.ok(top('what is origin').startsWith('# a remote is another copy'));
+});
+
+// ---- Known gaps found in Phase 8: skipped, not hidden. Remove `skip` when one is fixed. ----
+const GAPS8=[
+  ['"revert" is read as "undo", so it suggests a reset','revert the last two commits','git revert HEAD~1..HEAD'],
+  ['basic concept questions have no answer','what is staging','# staging'],
+  ['basic concept questions have no answer','what is git','# Git is'],
+  ['a count is not used for looking at history','how do i see what changed in the last 5 commits','git log -5'],
+  ['comparing with an older commit is not covered','compare my file with the one from 3 commits ago','git diff HEAD~3'],
+];
+for(const [why,q,cmd] of GAPS8)test(`known gap (${why}): "${q}"`,{skip:why},()=>assert.ok(top(q)?.startsWith(cmd),`got ${top(q)}`));

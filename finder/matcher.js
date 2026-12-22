@@ -27,10 +27,26 @@ export const tokenize=q=>words(q).map(tok);
 // Simple negation: "do not delete ...", "I don't want to lose ...", "without losing ...". The negated verb is dropped
 // (so "delete" cannot pull up a delete command) and answers that destroy something are held back.
 const NEGATED=/\b(?:do not|dont|did not|never|not|without)\s+(?:(?:want|wanna|going|to|accidentally|accidently)\s+)*(delete|deleting|remove|removing|lose|losing|loose|loosing|discard|discarding|erase|erasing|wipe|wiping|overwrite|overwriting|throw|throwing)\b/g;
+// "never use git reset", "without rebase", "I do not want to force push": drop that command from the answers, and add
+// the word for what the person probably wants instead (undo, merge, pull).
+const AVOID=/\b(?:do not|dont|never|not|without|no)\s+(?:want\s+to\s+)?(?:(?:use|using|run|running|do)\s+)?(?:git\s+)?(reset|rebase|force|amend|stash|merge|cherry pick)\b/g;
+const MENTIONS={reset:/git reset/,rebase:/git rebase/,force:/--force|git push -f/,amend:/--amend/,stash:/git stash/,merge:/git merge/,'cherry pick':/git cherry-pick/};
+const KEEP=/\b(?:not|without)\s+(?:losing\s+|deleting\s+)?(?:the|my)\s+(?:changes|work|files|edits)\b|\bkeep(?:ing)?\s+(?:the|my)\s+(?:changes|work|files|edits)\b/;
+const INSTEAD={reset:' pushed commit',amend:' undo',rebase:' merge',force:' pull'};
 function negation(q){
-  let found=false,keep=false;
-  const text=q.toLowerCase().replace(/['\u2019]/g,'').replace(NEGATED,(m,verb)=>{found=true;if(/^lo/.test(verb))keep=true;return ' '});
-  return {found,text:keep?text+' keepwork':text};   // "keepwork" stands for "keep my work safe"
+  let found=false,keep=false,add='';const avoid=[];
+  let text=q.toLowerCase().replace(/['\u2019]/g,'').replace(NEGATED,(m,verb)=>{found=true;if(/^lo/.test(verb))keep=true;return ' '});
+  if(KEEP.test(text)){found=true;keep=true}      // "...but not the changes", "keep my work": never answer with something that throws work away
+  text=text.replace(AVOID,(m,c)=>{avoid.push(c);add+=INSTEAD[c]||'';return ' '});
+  return {found,avoid,text:text+add+(keep?' keepwork':'')};   // "keepwork" stands for "keep my work safe"
+}
+// "delete the last 3 commits": the answers say HEAD~1, so swap in the number that was asked for.
+const COUNTS={two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10};
+function withCount(q,e){
+  const m=/\b(?:last|past|latest)\s+(\d+|two|three|four|five|six|seven|eight|nine|ten)\s+commits?\b/i.exec(q);
+  const n=m&&(COUNTS[m[1].toLowerCase()]||+m[1]);
+  if(!n||n<2||n>50||!/HEAD~1\b/.test(e[1]))return e;
+  const c=[...e];c[1]=e[1].replace(/HEAD~1\b/g,'HEAD~'+n);c[2]=e[2].replace(/\blast commit\b/,'last '+n+' commits');return c;
 }
 // Judged on the label and on the first command line, so an answer that previews or recovers first is still allowed.
 export const destroys=e=>e[3]==='Destructive'||/reset --hard|branch -d|push .*(--force|--delete)|git clean|git restore (?!--staged)|git rm (?!--cached)/i.test(e[1].split('\n')[0]);
@@ -64,7 +80,7 @@ export function search(q,single){
   const neg=negation(q),W=words(neg.text);
   const T=[...new Set([...W.map(tok),...W])];     // each word as stemmed AND as typed, so a typo that ends in "s" still matches
   const sc=INTENTS.map((e,i)=>{const m=match(T,PH[i]);return {i,score:m.score,stems:m.stems,cov:W.filter(w=>[...m.stems].some(x=>near(tok(w),x)||near(w,x))).length}})
-    .filter(x=>x.score>=2&&!(neg.found&&destroys(INTENTS[x.i]))).sort((a,b)=>b.score-a.score||b.cov-a.cov||a.i-b.i);
+    .filter(x=>x.score>=2&&!(neg.found&&destroys(INTENTS[x.i]))&&!neg.avoid.some(c=>MENTIONS[c].test(INTENTS[x.i][1]))).sort((a,b)=>b.score-a.score||b.cov-a.cov||a.i-b.i);
   if(!sc.length)return [];
-  return sc.filter(x=>x.score>=Math.max(2,sc[0].score/2)).slice(0,3).map(x=>({intent:INTENTS[x.i],score:x.score,index:x.i,matched:W.filter(w=>w!=='keepwork'&&[...x.stems].some(s=>near(tok(w),s)||near(w,s)))}));
+  return sc.filter(x=>x.score>=Math.max(2,sc[0].score/2)).slice(0,3).map(x=>({intent:withCount(q,INTENTS[x.i]),score:x.score,index:x.i,matched:W.filter(w=>w!=='keepwork'&&[...x.stems].some(s=>near(tok(w),s)||near(w,s)))}));
 }
