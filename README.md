@@ -71,7 +71,7 @@ Every lesson ends with a quick check (29 quick-check questions in all). Besides 
 ### Links, progress, offline and Hindi
 - **Deep links:** every lesson, challenge, practice repo, command, section and the wizard has its own address (for example `#stash`, `#challenge/amend-message`, `#sandbox/basic`, `#command/git-init`, `#rescue`), with Copy link buttons. Opening the site with no address continues where you left off.
 - **Progress and badges:** the progress pill opens a dialog with 10 badges and lets you download your progress as a file, load it in another browser (this replaces what is there, after you confirm) or clear it.
-- **Finder feedback:** each answer shows the words it matched and asks "Did this help?". Questions it could not answer are listed on your device so you can copy them.
+- **Finder feedback:** each answer shows the words it matched and asks "Did this help?". When nothing matches it offers three example questions and a "Report this question" button, which adds the question to a list on your device that you can copy.
 - **Offline:** after the first visit the app works without a network and can be installed. When a new version is published, a "New version ready" bar offers to reload.
 - **Hindi (beta):** choose the language in the top bar. It covers the interface, the whole "I messed up" wizard, and every lesson’s title, captions and first quiz question. Lesson subtitles and tips (except in the first lesson), the command guide, examples, challenges, later quiz questions and finder questions stay in English, as do all commands and code. The translation still needs review by a native reader.
 
@@ -141,7 +141,8 @@ It also works on Vercel or Netlify: import the repository and leave the build co
 2. ✅ Mini Git engine, Sandbox terminal and challenge mode
 3. ✅ "I messed up" rescue wizard, eight new lessons and richer quick checks
 4. ✅ Polish: finder feedback, badges, offline PWA, deep links, Hindi (beta), accessibility pass
-5. ✅ Hardening: fuzz-tested engine, wider finder coverage, Hindi for every lesson (beta) (this release)
+5. ✅ Hardening: fuzz-tested engine, wider finder coverage, Hindi for every lesson (beta)
+6. ✅ Finder depth: handles "don't delete" style questions, suggests examples when nothing matches, first-visit card (this release)
 
 ## Contributing
 
