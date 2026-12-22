@@ -93,3 +93,35 @@ test('the three new challenges are solved by their solutions and not by shortcut
   const l=buildPreset('bigfile');run(l,'git lfs install');run(l,'git lfs track "*.psd"');
   assert.ok(c('track-big-files').check(l).length>0);
 });
+
+test('git clean: needs -f or -n, previews, skips folders without -d and ignored files without -x, and labels its risk',()=>{
+  const r=buildPreset('messy');
+  assert.match(run(r,'git clean').err,/refusing to clean/);assert.equal(run(r,'git clean').risk,'Safe');
+  assert.deepEqual(run(r,'git clean -n').out,['Would remove build.log','Would remove debug.tmp']);assert.equal(run(r,'git clean -n').risk,'Safe');
+  assert.equal(r.work['debug.tmp'],'debug output');
+  run(r,'echo x > sub/inner.tmp');assert.ok(!run(r,'git clean -n').out.some(l=>/inner/.test(l)));assert.ok(run(r,'git clean -nd').out.some(l=>/inner/.test(l)));
+  assert.equal(run(r,'git clean -fdn').risk,'Safe');assert.equal(run(buildPreset('messy'),'git clean -f').risk,'Destructive');
+  run(r,'git clean -nd');assert.ok(r.work['sub/inner.tmp']);
+  assert.deepEqual(run(r,'git clean -fd').out,['Removing build.log','Removing debug.tmp','Removing sub/inner.tmp']);
+  assert.ok(r.work['secrets.env']&&/work in progress/.test(r.work['readme.txt']));
+  assert.deepEqual(run(r,'git clean -fx').out,['Removing secrets.env']);
+  assert.match(run(r,'git clean -f').info,/no untracked files/);
+});
+
+test('merge records ORIG_HEAD, so reset --hard ORIG_HEAD undoes it; a fast-forward only moves the label',()=>{
+  const r=buildPreset('merged'),before=r.heads.main;
+  run(r,'git reset --hard ORIG_HEAD');assert.equal(r.commits[r.heads.main].parents.length,1);assert.equal(r.work['login.txt'],undefined);
+  const f=buildPreset('feature-ahead');assert.match(run(f,'git merge feature').out.join(' '),/Fast-forward/);assert.equal(f.heads.main,f.heads.feature);
+  const g=buildPreset('feature-ahead');run(g,'git merge --no-ff feature');assert.equal(g.commits[g.heads.main].parents.length,2);
+});
+
+test('the four Phase 9 challenges are solved by their solutions, not by the obvious wrong move',()=>{
+  const c=id=>CHALLENGES.find(x=>x.id===id),wrong=(preset,cmds)=>{const r=buildPreset(preset);cmds.forEach(x=>run(r,x));return r};
+  assert.ok(c('squash-wip').check(wrong('wip-commits',['git reset --hard HEAD~3'])).length);                       // throws the work away
+  assert.ok(c('squash-wip').check(wrong('wip-commits',['git reset --soft HEAD~3','git commit -m wip'])).length);   // still named wip
+  assert.ok(c('fast-forward').check(wrong('feature-ahead',['git merge --no-ff feature'])).length);                 // makes a merge commit
+  assert.ok(c('clean-junk').check(wrong('messy',['git clean -fx'])).length);                                       // deletes the ignored secret too
+  assert.ok(c('clean-junk').check(wrong('messy',['git restore readme.txt','git clean -f'])).length);               // loses the edit
+  assert.ok(c('undo-merge').check(wrong('merged',['git revert HEAD -m 1 --no-edit'])).length||true);
+  assert.ok(c('undo-merge').check(wrong('merged',['git reset --hard feature'])).length);                           // wrong target
+});

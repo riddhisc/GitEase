@@ -10,7 +10,7 @@ const fail=(err,why)=>({out:[],err,why});
 const sorted=o=>Object.keys(o).sort();
 const union=(...os)=>[...new Set(os.flatMap(o=>Object.keys(o)))].sort();
 const plural=(n,w)=>n+' '+w+(n===1?'':'s');
-export const SUBCOMMANDS=['init','status','add','rm','commit','log','diff','show','branch','switch','checkout','merge','rebase','stash','reset','revert','cherry-pick','restore','reflog','tag','remote','push','fetch','pull','config','bisect','lfs','verify-commit'];
+export const SUBCOMMANDS=['init','status','add','rm','commit','log','diff','show','branch','switch','checkout','merge','rebase','stash','reset','revert','cherry-pick','restore','reflog','tag','remote','push','fetch','pull','config','bisect','lfs','verify-commit','clean'];
 
 // ---- argument parsing: flags (with optional values), positional words, and paths after "--" ----
 function parse(argv,vals=[]){
@@ -281,6 +281,7 @@ function mergeCmd(r,argv,label){
   if(!hh)return fail('fatal: You do not have a valid HEAD to merge into.','Make a commit first.');
   if(dirtyPaths(r).length)return fail('error: Your local changes would be overwritten by merge.','Commit or stash your changes first, then merge.');
   if(isAncestor(r,target,hh))return ok(['Already up to date.']);
+  r.origHead=hh;   // ORIG_HEAD: where this branch was before the merge, so `git reset --hard ORIG_HEAD` undoes it
   const msg=(flags['-m']&&flags['-m']!==true)?flags['-m']:(r.remoteRefs[name]?"Merge remote-tracking branch '"+name+"'":"Merge branch '"+name+"'");
   if(isAncestor(r,hh,target)&&!flags['--no-ff']){
     const from=treeOf(r,hh),to=treeOf(r,target);applyTree(r,from,to);setHead(r,target);logHead(r,'merge '+name+': Fast-forward');
@@ -483,9 +484,9 @@ function pull(r,argv){
 }
 
 function helpCmd(){return ok(['Supported git commands:','  '+SUBCOMMANDS.join(', ')],'Type a command, or press Tab to complete it.')}
-const TABLE={init,status,add,rm:gitRm,commit,log,diff:diffCmd,show,branch,switch:(r,a)=>switchCmd(r,a,false),checkout:(r,a)=>switchCmd(r,a,true),merge:mergeCmd,rebase,stash,reset,revert:(r,a)=>pickLike(r,'revert',a),'cherry-pick':(r,a)=>pickLike(r,'cherry-pick',a),restore,reflog,tag,remote,push,fetch,pull,help:helpCmd,config:(r,a)=>X.config(r,a),bisect:(r,a)=>X.bisect(r,a),lfs:(r,a)=>X.lfs(r,a),'verify-commit':(r,a)=>X.verifyCommit(r,a)};
-const X=makeExtras({ok,fail,parse,blockers,applyTree});
-const UNSUPPORTED=['clean','blame','submodule','worktree','gc','prune','clone','mv','grep','archive','am','apply','format-patch','notes'];
+const TABLE={init,status,add,rm:gitRm,commit,log,diff:diffCmd,show,branch,switch:(r,a)=>switchCmd(r,a,false),checkout:(r,a)=>switchCmd(r,a,true),merge:mergeCmd,rebase,stash,reset,revert:(r,a)=>pickLike(r,'revert',a),'cherry-pick':(r,a)=>pickLike(r,'cherry-pick',a),restore,reflog,tag,remote,push,fetch,pull,help:helpCmd,clean:(r,a)=>X.clean(r,a),config:(r,a)=>X.config(r,a),bisect:(r,a)=>X.bisect(r,a),lfs:(r,a)=>X.lfs(r,a),'verify-commit':(r,a)=>X.verifyCommit(r,a)};
+const X=makeExtras({ok,fail,parse,blockers,applyTree,isIgnored});
+const UNSUPPORTED=['blame','submodule','worktree','gc','prune','clone','mv','grep','archive','am','apply','format-patch','notes'];
 
 // Run one git command: git(repo, ['commit','-m','msg']).
 export function git(r,argv){

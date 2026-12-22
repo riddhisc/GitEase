@@ -93,4 +93,27 @@ export const CHALLENGES=[
   hints:['Start the hunt with git bisect start. Then name one bad commit (where you are now) and one good commit (the very first one).','git bisect bad, then git bisect good HEAD~7. Git jumps to the middle: check price.txt with cat, and answer good or bad each time.','When Git names the first bad commit, run git bisect reset to leave the hunt, then git revert HEAD~3 --no-edit (the culprit is three commits back).'],
   solution:['git bisect start','git bisect bad','git bisect good HEAD~7','git bisect good','git bisect bad','git bisect bad','git bisect reset','git revert HEAD~3 --no-edit'],
   check:r=>{const m=[],t=headTree(r),bad=Object.values(r.commits).find(c=>c.msg==='round prices to 2 decimals');need(m,!r.bisect,'Finish the bisect with git bisect reset.');need(m,t['price.txt']==='price: 10','price.txt should be fixed (price: 10).');need(m,!!bad&&isAncestor(r,bad.hash,headHash(r)),'Keep the history: undo the bad commit with git revert, not git reset.');need(m,t['contact.txt']!==undefined&&t['footer.txt']!==undefined,'Keep the later commits (contact and footer).');return m}},
+ {id:'squash-wip',level:'Intermediate',title:'Squash noisy commits into one',preset:'wip-commits',
+  goal:'Your last 3 commits are "wip", "wip: totals" and "fix typo": noise nobody wants in the history. Turn them into ONE commit with a clear message such as "Add shopping cart". Keep all the files.',
+  hints:['You do not need to edit history by hand. Move the branch back 3 commits but keep the work.','git reset --soft HEAD~3 moves the branch back and leaves all the changes staged.','Run git reset --soft HEAD~3, then make one ordinary commit with a clear message. Check with git log --oneline.'],
+  solution:['git reset --soft HEAD~3','git commit -m \"Add shopping cart\"'],
+  check:r=>{const m=[],h=headHash(r),c=h&&r.commits[h],t=headTree(r);let n=0;for(let x=h;x;x=r.commits[x].parents[0])n++;
+    need(m,n===3,'The history should have 3 commits: the 2 original ones, plus ONE new one. It has '+n+'.');
+    need(m,!!c&&c.msg.trim()!==''&&!/^(wip|fix typo)/i.test(c.msg),'Give the new commit a clear message, not "wip" or "fix typo".');
+    need(m,t['cart.txt']==='cart total: 0'&&t['prices.txt']==='price list','Keep all the work: cart.txt and prices.txt must still be committed.');return m}},
+ {id:'fast-forward',level:'Intermediate',title:'Merge without a merge commit',preset:'feature-ahead',
+  goal:'feature is two commits ahead of main, and main has not moved. Bring main up to date with feature so the history stays one straight line, with no merge commit.',
+  hints:['You are on main. Merging feature into main is the plan, but be careful with options that force a merge commit.','If main has no new commits of its own, a plain git merge just slides main forward (a fast-forward).','git merge feature. Do not use --no-ff. Check with git log --oneline --graph.'],
+  solution:['git merge feature'],
+  check:r=>{const m=[];need(m,r.head.branch==='main','Stay on main.');need(m,r.heads.main===r.heads.feature,'main should be at the same commit as feature.');need(m,!Object.values(r.commits).some(c=>c.parents.length>1),'There should be no merge commit. Merge without --no-ff.');return m}},
+ {id:'clean-junk',level:'Intermediate',title:'Clean out the junk files',preset:'messy',
+  goal:'debug.tmp and build.log are junk Git has never tracked. Delete them, but keep your unsaved edit to readme.txt and keep secrets.env, which .gitignore hides. Preview first, then delete.',
+  hints:['Git can delete untracked files for you, and it can show what it would delete first.','git clean has two key options: -n is a dry run that lists the files and deletes nothing, and -f really deletes them.','Do the dry run first and read the list, then run it again with -f. Ignored files such as secrets.env are kept unless you add -x.'],
+  solution:['git clean -n','git clean -f'],
+  check:r=>{const m=[];need(m,r.work['debug.tmp']===undefined&&r.work['build.log']===undefined,'debug.tmp and build.log should be deleted.');need(m,/work in progress/.test(r.work['readme.txt']||''),'Your edit to readme.txt must still be there.');need(m,r.work['secrets.env']!==undefined,'secrets.env is ignored on purpose. Do not delete it (no -x).');return m}},
+ {id:'undo-merge',level:'Advanced',title:'Undo a merge you regret',preset:'merged',
+  goal:'You merged feature into main by mistake and have not pushed anything. Take main back to how it was just before the merge. The feature branch and its commits must stay.',
+  hints:['Look at git log --oneline --graph. Which commit is the merge?','Git remembers where your branch was before a merge in a special name: ORIG_HEAD.','git reset --hard ORIG_HEAD. (After a push you would use git revert -m 1 <merge> instead, but not here.)'],
+  solution:['git reset --hard ORIG_HEAD'],
+  check:r=>{const m=[],h=headHash(r),t=headTree(r);need(m,!!h&&r.commits[h].parents.length===1,'main should not end in a merge commit any more.');need(m,t['login.txt']===undefined,'main should not contain the feature\u2019s login.txt yet.');need(m,t['footer.txt']!==undefined,'Keep main\u2019s own footer commit.');need(m,!!r.heads.feature&&r.commits[r.heads.feature].msg==='add login validation','The feature branch must stay as it was.');return m}},
 ];

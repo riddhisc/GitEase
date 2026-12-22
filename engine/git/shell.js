@@ -31,6 +31,7 @@ export function riskOf(r,argv){
     case 'stash':return pos[0]==='drop'||pos[0]==='clear'?'Destructive':'Safe';
     case 'rebase':return has('--abort')?'Safe':'Rewrites history';
     case 'commit':return has('--amend')?'Rewrites history':'Safe';
+    case 'clean':return a.some(x=>x==='--dry-run'||/^-[A-Za-z]*n[A-Za-z]*$/.test(x))||!a.some(x=>x==='--force'||/^-[A-Za-z]*f[A-Za-z]*$/.test(x))?'Safe':'Destructive';   // only a real, forced clean deletes
     case 'push':return has('--force')||has('-f')?'Destructive':'Safe';
     default:return 'Safe';
   }

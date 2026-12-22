@@ -26,7 +26,7 @@ test('errors explain themselves: no repo, unknown command, unsupported command',
   const a=run(r,'git status');assert.match(a.err,/not a git repository/);assert.match(a.why,/git init/);
   run(r,'git init');
   assert.match(run(r,'git comit').err,/not a git command/);
-  assert.match(run(r,'git clean').err,/does not support/);
+  assert.match(run(r,'git submodule').err,/does not support/);
 });
 test('init, status, add, commit, clean tree',()=>{
   const r=R('git init','echo hi > a.txt');

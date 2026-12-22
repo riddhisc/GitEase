@@ -13,7 +13,12 @@ const BISECT=['git init','echo "price: 10" > price.txt','git add .','git commit 
   'echo "search" > search.txt','git add .','git commit -m "add search box"','echo "price: NaN" > price.txt','git commit -am "round prices to 2 decimals"',
   'echo "footer" > footer.txt','git add .','git commit -m "add footer"','echo "footer typo fixed" > footer.txt','git commit -am "fix typo in footer"',
   'echo "contact" > contact.txt','git add .','git commit -m "add contact page"'];
+// Phase 9 practice repos
+const WIP=[...BASIC,'echo \"cart\" > cart.txt','git add .','git commit -m \"wip\"','echo \"cart total\" >> cart.txt','echo \"price list\" > prices.txt','git add .','git commit -m \"wip: totals\"','echo \"cart total: 0\" > cart.txt','git commit -am \"fix typo\"'];
+const AHEAD=[...BASIC,'git switch -c feature','echo \"login page\" > login.txt','git add .','git commit -m \"add login page\"','echo \"validate input\" >> login.txt','git commit -am \"add login validation\"','git switch main'];
+const MESSY=[...BASIC,'echo \"secrets.env\" > .gitignore','git add .','git commit -m \"ignore secrets\"','echo \"API_KEY=1\" > secrets.env','echo \"debug output\" > debug.tmp','echo \"build log\" > build.log','echo \"work in progress\" >> readme.txt'];
 export const SCRIPTS={
+  'wip-commits':WIP,'feature-ahead':AHEAD,messy:MESSY,
   'bisect-demo':BISECT,
   bigfile:[...BASIC,'echo "pretend this is 300 MB of image data" > design.psd'],
   empty:[],
@@ -41,7 +46,7 @@ export const SCRIPTS={
 };
 
 // Labels for free play (the picker in the Sandbox).
-export const PRESET_LABELS={'bisect-demo':'Eight commits, one of them broke the prices',bigfile:'A big design file to store with LFS',empty:'Empty folder',basic:'Small project (2 commits)',feature:'Two diverging branches',dirty:'Unsaved work on a branch','bad-commit':'A bad commit that is already pushed',feature2:'A bugfix and unfinished work on one branch',conflict:'A merge that will conflict',lost:'A commit lost to a reset','remote-ahead':'You and the remote both have new commits',staged:'A file staged by mistake',edited:'An edit you want to undo',stashed:'Work parked on the stash','deleted-file':'A file deleted by mistake','wrong-branch':'A commit made on the wrong branch','bad-message':'A typo in the last commit message','deleted-branch':'A branch deleted by mistake',detached:'Commits made on a detached HEAD','rebase-stuck':'A rebase stopped by a conflict','merge-stuck':'A merge stopped by a conflict',secret:'A secret committed by mistake','ignore-demo':'Log and secret files Git should ignore','no-upstream':'A repo with a remote but nothing pushed yet'};
+export const PRESET_LABELS={'wip-commits':'Three noisy wip commits',"feature-ahead":'A feature branch that is ahead of main',messy:'Junk files next to real work',merged:'A merge you regret','bisect-demo':'Eight commits, one of them broke the prices',bigfile:'A big design file to store with LFS',empty:'Empty folder',basic:'Small project (2 commits)',feature:'Two diverging branches',dirty:'Unsaved work on a branch','bad-commit':'A bad commit that is already pushed',feature2:'A bugfix and unfinished work on one branch',conflict:'A merge that will conflict',lost:'A commit lost to a reset','remote-ahead':'You and the remote both have new commits',staged:'A file staged by mistake',edited:'An edit you want to undo',stashed:'Work parked on the stash','deleted-file':'A file deleted by mistake','wrong-branch':'A commit made on the wrong branch','bad-message':'A typo in the last commit message','deleted-branch':'A branch deleted by mistake',detached:'Commits made on a detached HEAD','rebase-stuck':'A rebase stopped by a conflict','merge-stuck':'A merge stopped by a conflict',secret:'A secret committed by mistake','ignore-demo':'Log and secret files Git should ignore','no-upstream':'A repo with a remote but nothing pushed yet'};
 
 // Build a fresh repo for a preset id.
 export function buildPreset(id){
@@ -49,3 +54,4 @@ export function buildPreset(id){
   for(const step of SCRIPTS[id]||[])typeof step==='function'?step(r):run(r,step);
   return r;
 }
+SCRIPTS.merged=[...SCRIPTS.feature,'git merge feature'];   // feature and main had diverged, so this is a real merge commit

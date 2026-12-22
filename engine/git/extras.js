@@ -2,10 +2,12 @@
 // commands.js hands in its shared helpers, so this file never imports it back (no circular import).
 import {short,headHash,headTree,treeOf,ancestors,isAncestor,resolve,subject,logHead} from './repo.js';
 
+const sortedKeys=o=>Object.keys(o).sort();
+
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 export const GOOD_SIG='Good signature from "You <you@example.com>" [ultimate]';
 
-export function makeExtras({ok,fail,parse,blockers,applyTree}){
+export function makeExtras({ok,fail,parse,blockers,applyTree,isIgnored}){
   // ---- git config <key> [value] | --list | --unset <key> ; --global and --local are accepted and treated alike ----
   function config(r,argv){
     const {pos,flags}=parse(argv.filter(a=>a!=='--global'&&a!=='--local'));
@@ -108,6 +110,15 @@ export function makeExtras({ok,fail,parse,blockers,applyTree}){
     }
     return fail("Git LFS: '"+sub+"' is not supported by the sandbox",'The sandbox knows: install, track, untrack and ls-files.');
   }
-  return {config,wantsSigning,signingProblem,signNote,verifyCommit,bisect,lfs};
+  // ---- git clean: delete untracked files. -n lists them, -f deletes, -d includes folders, -x includes ignored files ----
+  function clean(r,argv){
+    const {pos,flags}=parse(argv),dry=flags['-n']||flags['--dry-run'],force=flags['-f']||flags['--force'];
+    if(!dry&&!force)return fail('fatal: clean.requireForce defaults to true and neither -i, -n, nor -f given; refusing to clean','git clean deletes files for good, so Git makes you say so. Use -n to preview, -f to delete.');
+    const all=sortedKeys(r.work).filter(p=>r.index[p]===undefined&&(flags['-x']||!isIgnored(r,p))&&(!pos.length||pos.some(x=>p===x||p.startsWith(x.replace(/\/$/,'')+'/'))));
+    const files=all.filter(p=>flags['-d']||!p.includes('/')),skipped=all.length-files.length;
+    if(!dry)files.forEach(p=>delete r.work[p]);
+    return ok(files.map(p=>(dry?'Would remove ':'Removing ')+p),files.length?(dry?'Nothing was deleted. Run `git clean -f` to delete these for real: untracked files are in no commit, so there is no undo.':'Those files are gone for good. They were never in a commit.'):(skipped?'Only files inside folders are left. Add -d to include folders.':'There are no untracked files to remove.'));
+  }
+  return {clean,config,wantsSigning,signingProblem,signNote,verifyCommit,bisect,lfs};
 }
 function fnvShort(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')}
