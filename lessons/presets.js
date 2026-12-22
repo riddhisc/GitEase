@@ -7,7 +7,15 @@ const BASIC=['git init','echo "hello" > readme.txt','git add .','git commit -m "
 const SHOP='https://github.com/you/shop.git';
 
 const CONFLICT=['git init','echo "title: shop" > app.txt','git add .','git commit -m "add app title"','git switch -c feature','echo "title: shop (feature)" > app.txt','git commit -am "feature title"','git switch main','echo "title: shop (main)" > app.txt','git commit -am "main title"'];
+// Eight commits; the fifth one breaks price.txt, and nothing says so. Used by the git bisect lesson and challenge.
+const BISECT=['git init','echo "price: 10" > price.txt','git add .','git commit -m "add shop prices"',
+  'echo "cart" > cart.txt','git add .','git commit -m "add cart page"','echo "header" > header.txt','git add .','git commit -m "style the header"',
+  'echo "search" > search.txt','git add .','git commit -m "add search box"','echo "price: NaN" > price.txt','git commit -am "round prices to 2 decimals"',
+  'echo "footer" > footer.txt','git add .','git commit -m "add footer"','echo "footer typo fixed" > footer.txt','git commit -am "fix typo in footer"',
+  'echo "contact" > contact.txt','git add .','git commit -m "add contact page"'];
 export const SCRIPTS={
+  'bisect-demo':BISECT,
+  bigfile:[...BASIC,'echo "pretend this is 300 MB of image data" > design.psd'],
   empty:[],
   basic:BASIC,
   staged:[...BASIC,'echo "my private notes" > notes.txt','git add notes.txt'],
@@ -33,7 +41,7 @@ export const SCRIPTS={
 };
 
 // Labels for free play (the picker in the Sandbox).
-export const PRESET_LABELS={empty:'Empty folder',basic:'Small project (2 commits)',feature:'Two diverging branches',dirty:'Unsaved work on a branch','bad-commit':'A bad commit that is already pushed',feature2:'A bugfix and unfinished work on one branch',conflict:'A merge that will conflict',lost:'A commit lost to a reset','remote-ahead':'You and the remote both have new commits',staged:'A file staged by mistake',edited:'An edit you want to undo',stashed:'Work parked on the stash','deleted-file':'A file deleted by mistake','wrong-branch':'A commit made on the wrong branch','bad-message':'A typo in the last commit message','deleted-branch':'A branch deleted by mistake',detached:'Commits made on a detached HEAD','rebase-stuck':'A rebase stopped by a conflict','merge-stuck':'A merge stopped by a conflict',secret:'A secret committed by mistake','ignore-demo':'Log and secret files Git should ignore','no-upstream':'A repo with a remote but nothing pushed yet'};
+export const PRESET_LABELS={'bisect-demo':'Eight commits, one of them broke the prices',bigfile:'A big design file to store with LFS',empty:'Empty folder',basic:'Small project (2 commits)',feature:'Two diverging branches',dirty:'Unsaved work on a branch','bad-commit':'A bad commit that is already pushed',feature2:'A bugfix and unfinished work on one branch',conflict:'A merge that will conflict',lost:'A commit lost to a reset','remote-ahead':'You and the remote both have new commits',staged:'A file staged by mistake',edited:'An edit you want to undo',stashed:'Work parked on the stash','deleted-file':'A file deleted by mistake','wrong-branch':'A commit made on the wrong branch','bad-message':'A typo in the last commit message','deleted-branch':'A branch deleted by mistake',detached:'Commits made on a detached HEAD','rebase-stuck':'A rebase stopped by a conflict','merge-stuck':'A merge stopped by a conflict',secret:'A secret committed by mistake','ignore-demo':'Log and secret files Git should ignore','no-upstream':'A repo with a remote but nothing pushed yet'};
 
 // Build a fresh repo for a preset id.
 export function buildPreset(id){

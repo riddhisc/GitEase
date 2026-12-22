@@ -15,6 +15,7 @@ const PRECACHE=[
   "engine/render.js",
   "engine/scene-items.js",
   "engine/git/commands.js",
+  "engine/git/extras.js",
   "engine/git/graph.js",
   "engine/git/repo.js",
   "engine/git/shell.js",

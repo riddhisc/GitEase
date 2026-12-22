@@ -3,13 +3,14 @@
 // err = what real Git prints for a failure, why = a plain-English explanation, info = a friendly note on success.
 import {short,addCommit,headHash,treeOf,headTree,setHead,logHead,ancestors,isAncestor,mergeBase,resolve,subject,isIgnored} from './repo.js';
 import {mergeTrees,unified} from './text.js';
+import {makeExtras,GOOD_SIG} from './extras.js';
 
 const ok=(out=[],info)=>({out:[].concat(out),info});
 const fail=(err,why)=>({out:[],err,why});
 const sorted=o=>Object.keys(o).sort();
 const union=(...os)=>[...new Set(os.flatMap(o=>Object.keys(o)))].sort();
 const plural=(n,w)=>n+' '+w+(n===1?'':'s');
-export const SUBCOMMANDS=['init','status','add','rm','commit','log','diff','show','branch','switch','checkout','merge','rebase','stash','reset','revert','cherry-pick','restore','reflog','tag','remote','push','fetch','pull'];
+export const SUBCOMMANDS=['init','status','add','rm','commit','log','diff','show','branch','switch','checkout','merge','rebase','stash','reset','revert','cherry-pick','restore','reflog','tag','remote','push','fetch','pull','config','bisect','lfs','verify-commit'];
 
 // ---- argument parsing: flags (with optional values), positional words, and paths after "--" ----
 function parse(argv,vals=[]){
@@ -126,7 +127,8 @@ function gitRm(r,argv){
   return ok(files.map(p=>"rm '"+p+"'"),flags['--cached']?'The file is no longer tracked but is still in your folder. Commit to record the change, and add it to .gitignore so it does not come back.':'The file is deleted from your folder and from the next commit.');
 }
 function commit(r,argv){
-  const {flags}=parse(argv,['-m','--message']),msg=flags['-m']||flags['--message'];
+  const {flags}=parse(argv,['-m','--message','--gpg-sign']),msg=flags['-m']||flags['--message'];
+  const sp=X.signingProblem(r,flags);if(sp)return sp;
   if(r.pending&&r.pending.kind==='rebase')return fail('error: You are in the middle of a rebase.','Finish it with `git rebase --continue` (or cancel with `git rebase --abort`).');
   if(flags['-a'])for(const p of Object.keys(r.index)){if(r.work[p]===undefined)delete r.index[p];else r.index[p]=r.work[p]}
   if(r.pending){
@@ -138,7 +140,8 @@ function commit(r,argv){
   if(flags['--amend']){
     if(!hh)return fail('fatal: You have nothing to amend.','Make a first commit before amending.');
     const old=r.commits[hh],m=msg&&msg!==true?msg:old.msg,nh=addCommit(r,old.parents,m,{...r.index});setHead(r,nh);logHead(r,'commit (amend): '+m.split('\n')[0]);
-    return ok(['['+(r.head.branch||'detached HEAD')+' '+short(nh)+'] '+m.split('\n')[0]],'--amend replaced your last commit with a new one. Only do this before you push it.');
+    const sn=X.signNote(r,nh,flags);
+    return ok(['['+(r.head.branch||'detached HEAD')+' '+short(nh)+'] '+m.split('\n')[0]],(sn?sn+' ':'')+'--amend replaced your last commit with a new one. Only do this before you push it.');
   }
   const n=changedCount(ht,r.index);
   if(!n&&!flags['--allow-empty']){
@@ -146,8 +149,8 @@ function commit(r,argv){
     return fail(s.untracked.length&&!s.unstaged.length?'nothing added to commit but untracked files present (use "git add" to track)':'nothing to commit, working tree clean',s.unstaged.length?'You changed files but did not stage them. Run `git add <file>` first (or use `git commit -am "message"` for files Git already tracks).':'There is nothing staged. Run `git add <file>` to choose what goes into the commit.');
   }
   if(!msg||msg===true)return fail('Aborting commit due to empty commit message.','This sandbox has no text editor, so give the message on the command line: git commit -m "your message".');
-  const h=makeCommit(r,msg,hh?[hh]:[],{...r.index});
-  return ok(['['+(r.head.branch||'detached HEAD')+(hh?' ':' (root-commit) ')+short(h)+'] '+msg,' '+plural(n,'file')+' changed']);
+  const h=makeCommit(r,msg,hh?[hh]:[],{...r.index}),sn=X.signNote(r,h,flags);
+  return ok(['['+(r.head.branch||'detached HEAD')+(hh?' ':' (root-commit) ')+short(h)+'] '+msg,' '+plural(n,'file')+' changed'],sn);
 }
 
 // ---- log, diff, show, reflog ----
@@ -166,7 +169,7 @@ function log(r,argv){
   for(const h of list){
     const d=dec[h]?' ('+dec[h]+')':'',g=flags['--graph']?'* ':'';
     if(flags['--oneline'])L.push(g+short(h)+d+' '+subj(r,h));
-    else L.push('commit '+h+d,'Author: You <you@example.com>','Date:   commit #'+r.commits[h].n,'','    '+r.commits[h].msg.split('\n').join('\n    '),'');
+    else L.push('commit '+h+d,...(flags['--show-signature']&&r.commits[h].signed?['gpg: Signature made for commit '+short(h),'gpg: '+GOOD_SIG]:[]),'Author: You <you@example.com>','Date:   commit #'+r.commits[h].n,'','    '+r.commits[h].msg.split('\n').join('\n    '),'');
   }
   return ok(L);
 }
@@ -480,8 +483,9 @@ function pull(r,argv){
 }
 
 function helpCmd(){return ok(['Supported git commands:','  '+SUBCOMMANDS.join(', ')],'Type a command, or press Tab to complete it.')}
-const TABLE={init,status,add,rm:gitRm,commit,log,diff:diffCmd,show,branch,switch:(r,a)=>switchCmd(r,a,false),checkout:(r,a)=>switchCmd(r,a,true),merge:mergeCmd,rebase,stash,reset,revert:(r,a)=>pickLike(r,'revert',a),'cherry-pick':(r,a)=>pickLike(r,'cherry-pick',a),restore,reflog,tag,remote,push,fetch,pull,help:helpCmd};
-const UNSUPPORTED=['clean','bisect','blame','submodule','worktree','gc','prune','config','clone','mv','grep','archive','am','apply','format-patch','notes'];
+const TABLE={init,status,add,rm:gitRm,commit,log,diff:diffCmd,show,branch,switch:(r,a)=>switchCmd(r,a,false),checkout:(r,a)=>switchCmd(r,a,true),merge:mergeCmd,rebase,stash,reset,revert:(r,a)=>pickLike(r,'revert',a),'cherry-pick':(r,a)=>pickLike(r,'cherry-pick',a),restore,reflog,tag,remote,push,fetch,pull,help:helpCmd,config:(r,a)=>X.config(r,a),bisect:(r,a)=>X.bisect(r,a),lfs:(r,a)=>X.lfs(r,a),'verify-commit':(r,a)=>X.verifyCommit(r,a)};
+const X=makeExtras({ok,fail,parse,blockers,applyTree});
+const UNSUPPORTED=['clean','blame','submodule','worktree','gc','prune','clone','mv','grep','archive','am','apply','format-patch','notes'];
 
 // Run one git command: git(repo, ['commit','-m','msg']).
 export function git(r,argv){

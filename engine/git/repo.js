@@ -9,6 +9,7 @@ export const createRepo=()=>({
   stash:[],reflog:[],    // reflog entries: {hash,msg}, newest first
   pending:null,          // a merge/cherry-pick/revert/rebase waiting for you to finish it
   remotes:{},remoteRefs:{},upstream:{},   // simulated remotes: name -> {url,heads}; "origin/main" -> hash; branch -> "origin/branch"
+  config:{},bisect:null,lfs:false,   // git config settings; a bisect in progress; has `git lfs install` been run?
   n:0,origHead:null
 });
 const fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')};
