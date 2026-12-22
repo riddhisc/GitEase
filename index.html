@@ -35,6 +35,15 @@
 <button class="prog" id="prog" aria-haspopup="dialog" title="Your progress, badges and backup"></button><select class="langsel" id="lang" aria-label="Language"><option value="en">English</option><option value="hi">हिन्दी (beta)</option></select>
 <button class="ibtn" id="th" aria-label="Switch between light and dark theme"></button></header>
 <main class="app" id="main" tabindex="-1">
+<aside class="card onboard" id="onboard" lang="en" aria-labelledby="onboard-h" hidden>
+ <h2 id="onboard-h">New here? Your first 5 minutes</h2>
+ <ol>
+  <li><a href="#first-repo">Play the Level 0 lesson</a>: make your first repository.</li>
+  <li><a href="#sandbox">Practise in the Sandbox</a>: type real commands, nothing can break.</li>
+  <li><a href="#finder">Ask the Finder</a>: describe a problem in your own words.</li>
+ </ol>
+ <button class="btn" id="onboard-close">Got it, don’t show again</button>
+</aside>
 <section class="view" id="v-learn"><div class="learn">
 <aside><button class="btn review" id="review-btn" hidden>Review missed questions (<span id="review-n">0</span>)</button><div class="tabs" id="tabs" role="navigation" aria-label="Lessons"></div></aside>
 <div class="stage">

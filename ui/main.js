@@ -15,8 +15,10 @@ import {initReview} from './quiz.js';
 import {initProfile} from './profile.js';
 import {initLang} from './i18n.js';
 import {initPwa} from './pwa.js';
+import {initOnboard} from './onboard.js';
 
 initLang();
+initOnboard();
 $('skip').onclick=e=>{e.preventDefault();$('main').focus()};
 renderReference();
 renderTabs();bindTabs();

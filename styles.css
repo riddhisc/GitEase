@@ -305,3 +305,6 @@ button.prog{background:transparent;color:var(--mut);cursor:pointer;font:inherit;
 .updatebar{width:max-content}.updatebar .btn{white-space:nowrap;margin:0}
 @media (max-width:420px){.logo{display:none}.brand b{font-size:16px}.top .rescue{padding:6px 8px}.prog,button.prog{padding:4px 8px;font-size:11px;flex:none}}
 @media (max-width:350px){.brand{display:none}}
+/* First-visit card */
+.onboard{margin:0 0 14px}.onboard[hidden]{display:none}.onboard h2{margin:0 0 6px;font-size:17px}.onboard ol{margin:0 0 10px;padding-left:20px;line-height:1.7}.onboard a{color:var(--ac)}
+body.reel .onboard{display:none}
