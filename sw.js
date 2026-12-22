@@ -42,6 +42,7 @@ const PRECACHE=[
   "finder/matcher.js",
   "finder/misses.js",
   "finder/suggest.js",
+  "finder/hindi.js",
   "lessons/onboarding.js",
   "ui/onboard.js",
   "ui/dom.js",

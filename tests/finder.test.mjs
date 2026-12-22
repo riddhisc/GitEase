@@ -135,7 +135,13 @@ test('every "forgot a file" wording goes on to amend the commit',()=>{for(const 
 
 // ---- Known gaps: real questions the finder still gets wrong. Skipped, not hidden; remove `skip` when one is fixed. ----
 const GAPS=[
-  ['only English words are read','मेरा आखिरी कमिट कैसे हटाऊं','git reset'],
+  ['a number such as "last 2 commits" is ignored, so the answer is for one commit','delete the last 2 commits','git reset --hard HEAD~2'],
+  ['"what is the difference" questions get a command, not an explanation','what is the difference between merge and rebase','# merge vs rebase'],
+  ['a flag typed in the question confuses the match','git push --force or not','git push --force-with-lease'],
+  ['concept questions with no command word get no answer','what does HEAD mean','# HEAD'],
+  ['renaming a file with git mv is not covered','how do I rename a file in git','git mv'],
+  ['recovering a dropped stash is not covered','how do i undo git stash drop','git fsck'],
+  ['only delete/lose-style verbs are treated as negated','never use git reset on my branch','git revert'],
 ];
 for(const [why,q,cmd] of GAPS)test(`known gap (${why}): "${q}"`,{skip:why},()=>assert.ok(top(q)?.startsWith(cmd),`got ${top(q)}`));
 
@@ -279,4 +285,19 @@ test('a question that only looks like two parts is answered as one',()=>{
   assert.equal(search('what happens then')?.[0]?.part,undefined);
   assert.equal(search('undo commit then undo commit')?.[0]?.part,undefined);   // both halves give the same answer
   assert.ok(search('stash then')?.length);
+});
+
+// Hindi questions (beta): the answers stay in English. The word list is in finder/hindi.js and needs a native reader.
+const HINDI=[
+  ['मेरा आखिरी कमिट कैसे हटाऊं','git reset'],
+  ['मैंने गलत ब्रांच पर कमिट कर दिया','git switch -c'],
+  ['मेरी पुरानी फ़ाइल वापस चाहिए','git restore'],
+  ['पुश रिजेक्ट हो गया','git pull'],
+  ['मैंने पासवर्ड कमिट कर दिया','# 1. revoke'],
+  ['कमिट का मैसेज बदलना है','git commit --amend -m'],
+];
+for(const [q,c] of HINDI)test(`Hindi: ${q} -> ${c}`,()=>assert.ok(top(q)?.startsWith(c),`got ${top(q)}`));
+test('Hindi filler words and nukta spellings do not change the answer',()=>{
+  assert.equal(top('फ़ाइल पुरानी वापस'),top('फाइल पुरानी वापस'));
+  assert.ok(!search('हेलो')?.length);   // nothing it knows: the finder still falls back to its no-match panel
 });

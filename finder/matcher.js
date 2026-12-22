@@ -1,6 +1,7 @@
 // Finder matching: turns a sentence into stems (synonyms, typo tolerance) and scores it against each intent's phrases.
 // Pure functions with no DOM, so Node tests can run them directly.
 import {INTENTS} from './intents.js';
+import {hindiStem,HI_STOP,norm} from './hindi.js';
 
 const SYN={},syn=(c,l)=>l.split(' ').forEach(w=>SYN[w]=c);
 syn('repo','repos repository repositories project projects folder codebase');
@@ -18,9 +19,10 @@ syn('ignore','ignored gitignore');
 syn('auth','password credential credentials authentication login denied token ssh 403');
 syn('conflict','conflicts conflicting');syn('stage','staged staging');
 syn('branch','branches');syn('file','files');
-const tok=w=>{w=SYN[w]||w;return w.length>4?w.replace(/(ing|ed|es|s|e)$/,''):w};
+const DEV=/[\u0900-\u097f]/;
+const tok=w=>{if(DEV.test(w))w=hindiStem(w);w=SYN[w]||w;return w.length>4?w.replace(/(ing|ed|es|s|e)$/,''):w};
 const STOP=new Set('a an the my i is to of it and how do does can on in for me you we are was be that this with'.split(' '));
-const words=q=>q.toLowerCase().replace(/['\u2019]/g,'').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w&&!STOP.has(w));   // the words you typed, minus filler
+const words=q=>q.toLowerCase().replace(/['\u2019]/g,'').replace(/[\u0964\u0965]/g,' ').replace(/[^a-z0-9\u0900-\u097f ]/g,' ').split(/\s+/).filter(w=>w&&!STOP.has(w)&&!HI_STOP.has(norm(w)));   // the words you typed, minus filler
 export const tokenize=q=>words(q).map(tok);
 // Simple negation: "do not delete ...", "I don't want to lose ...", "without losing ...". The negated verb is dropped
 // (so "delete" cannot pull up a delete command) and answers that destroy something are held back.
