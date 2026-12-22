@@ -308,3 +308,7 @@ button.prog{background:transparent;color:var(--mut);cursor:pointer;font:inherit;
 /* First-visit card */
 .onboard{margin:0 0 14px}.onboard[hidden]{display:none}.onboard h2{margin:0 0 6px;font-size:17px}.onboard ol{margin:0 0 10px;padding-left:20px;line-height:1.7}.onboard a{color:var(--ac)}
 body.reel .onboard{display:none}
+/* Laptop widths: six tabs plus the header buttons do not fit on one row, which hid the last tabs behind a scrollbar.
+   Below 1480px the tagline goes; below 1340px the tabs get their own row under the header. */
+@media (min-width:861px) and (max-width:1479px){.brand small{display:none}}
+@media (min-width:861px) and (max-width:1339px){.top{flex-wrap:wrap;row-gap:6px}.nav{flex-basis:100%;order:3;min-width:0}}
