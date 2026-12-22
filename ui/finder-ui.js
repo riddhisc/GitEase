@@ -35,7 +35,7 @@ function noMatch(box,q){
 function run(){const q=$('q').value;if(!q.trim())return;const res=search(q)||[];
  const box=$('ans');box.hidden=false;box.textContent='';
  if(!res.length){noMatch(box,q);return}
- res.forEach((x,n)=>card(box,x.intent,t(n?'Could also mean':'Best match'),x.matched));helpRow(box,$('q').value)}
+ res.forEach((x,n)=>card(box,x.intent,x.part?t('Step '+x.part):t(n?'Could also mean':'Best match'),x.matched));helpRow(box,$('q').value)}
 
 export function initFinder(){
  drawMisses();

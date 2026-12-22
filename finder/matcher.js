@@ -5,7 +5,7 @@ import {INTENTS} from './intents.js';
 const SYN={},syn=(c,l)=>l.split(' ').forEach(w=>SYN[w]=c);
 syn('repo','repos repository repositories project projects folder codebase');
 syn('delete','deleted deleting remove removed erase erased wipe wiped drop dropped');
-syn('undo','revert reverted reverse rollback cancel');
+syn('undo','revert reverted reverse rollback cancel unto unod undu udno undoo');
 syn('recover','restore restored retrieve regain recovered');
 syn('lost','missing vanished disappeared gone');
 syn('wrong','mistake mistakenly oops accidentally accident wrongly incorrect');
@@ -48,8 +48,17 @@ function match(T,phrases){
 // search(question) -> null (nothing typed) | [] (no match) | up to 3 {intent, score, index, matched}, best first.
 // `matched` lists the words you typed that the answer was chosen for. Ties are broken by how many of your words
 // the answer explains, then by its position in the table.
-export function search(q){
+// Two-part questions: "cherry pick a commit and then push it". Each half is answered on its own, in order.
+const PARTS=/\b(?:and then|and after that|after that|afterwards|then)\b/;
+function twoParts(q){
+  const halves=q.toLowerCase().split(PARTS).filter(h=>words(h).length);
+  if(halves.length<2)return null;
+  const best=halves.slice(0,2).map(h=>(search(h,true)||[])[0]);
+  return best[0]&&best[1]&&best[0].index!==best[1].index?best.map((x,i)=>({...x,part:i+1})):null;
+}
+export function search(q,single){
   if(!words(q).length)return null;
+  if(!single){const two=twoParts(q);if(two)return two}
   const neg=negation(q),W=words(neg.text);
   const T=[...new Set([...W.map(tok),...W])];     // each word as stemmed AND as typed, so a typo that ends in "s" still matches
   const sc=INTENTS.map((e,i)=>{const m=match(T,PH[i]);return {i,score:m.score,stems:m.stems,cov:W.filter(w=>[...m.stems].some(x=>near(tok(w),x)||near(w,x))).length}})

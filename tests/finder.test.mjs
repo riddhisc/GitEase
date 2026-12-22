@@ -136,12 +136,6 @@ test('every "forgot a file" wording goes on to amend the commit',()=>{for(const 
 // ---- Known gaps: real questions the finder still gets wrong. Skipped, not hidden; remove `skip` when one is fixed. ----
 const GAPS=[
   ['only English words are read','मेरा आखिरी कमिट कैसे हटाऊं','git reset'],
-  ['two tasks in one question','cherry pick and then push it','git cherry-pick'],
-  ['repository settings are not covered','how do i make my repo private','GitHub'],
-  ['a typo in "undo" is too short to correct','unto my last comit','git reset --soft'],
-  ['splitting a commit is not covered','split one commit into two','git reset'],
-  ['signing is not covered','sign my commits','git commit -S'],
-  ['finding who deleted a file is not covered','see who deleted a file','git log'],
 ];
 for(const [why,q,cmd] of GAPS)test(`known gap (${why}): "${q}"`,{skip:why},()=>assert.ok(top(q)?.startsWith(cmd),`got ${top(q)}`));
 
@@ -227,4 +221,62 @@ test('a question with no match gets three working suggestions, closest first',as
 test('the finder screen saves an unanswered question only when "Report this question" is pressed',async()=>{
   const {readFileSync}=await import('node:fs'),src=readFileSync(new URL('../ui/finder-ui.js',import.meta.url),'utf8');
   assert.match(src,/rep\.onclick=\(\)=>\{saveMiss\(q\)/);assert.doesNotMatch(src,/!res\.length\)\{saveMiss/);
+});
+
+// ---- Phase 7: 40 new phrasings written before the finder was changed (35 of them failed at first) ----
+const NEW7=[
+ ['how do i sign my commits','git config user.signingkey'],
+ ['github says my commit is unverified, how do i get the verified badge','git config user.signingkey'],
+ ['i want gpg signing turned on for every commit','git config user.signingkey'],
+ ['whats the point of signed commits','git config user.signingkey'],
+ ['my repo is full of big psd files and its super slow','git lfs install'],
+ ['how do i use git lfs','git lfs install'],
+ ['can i store large videos in git','git lfs install'],
+ ['something broke a few days ago and i dont know which commit did it','git bisect start'],
+ ['how do i find the commit that introduced a bug automatically','git bisect start'],
+ ['is there a way to binary search my commits','git bisect start'],
+ ['who deleted that file and when','git log --diff-filter=D'],
+ ['which commit removed config.js','git log --diff-filter=D'],
+ ['i cant find when this file was deleted','git log --diff-filter=D'],
+ ['how can i make my github repo private','GitHub'],
+ ['i want to hide my repository from other people','GitHub'],
+ ['change a public repo to private','GitHub'],
+ ['i need to split a big commit into smaller ones','git rebase -i'],
+ ['one commit does two things, can i break it apart','git rebase -i'],
+ ['i accidentaly commited two features together and want to separate them','git rebase -i'],
+ ['cherry pick a commit and then push it','git cherry-pick'],
+ ['commit my work and then push it to github','git add'],
+ ['pull the latest changes then merge my branch','git pull'],
+ ['how do i get rid of my last commit but keep the work','git reset --soft'],
+ ['unod the last commit but keep my files','git reset --soft'],
+ ['git commit -S fails with gpg failed to sign the data','git config user.signingkey'],
+ ['error: gpg failed to sign the data','git config user.signingkey'],
+ ['i want to check that a commit is really signed','git verify-commit'],
+ ['git config says no such setting how do i see my settings','git config --list'],
+ ['how do i see all my git settings','git config --list'],
+ ['how do i set my name and email for git','git config --global user.name'],
+ ['lfs track command what does it do','git lfs install'],
+ ['github rejected my push because the file is bigger than 100mb','git rm --cached'],
+ ['how many steps does bisect need','git bisect start'],
+ ['i am in the middle of a bisect how do i get back','git bisect reset'],
+ ['stop git bisect and go back to my branch','git bisect reset'],
+ ['what does git bisect good mean','git bisect good'],
+ ['who changed the price line','git blame'],
+ ['mark this commit as the first bad one','git bisect bad'],
+ ['how can i prove that a commit came from me','git config user.signingkey'],
+ ['how to make a branch private','GitHub'],
+];
+for(const [q,c] of NEW7)test(`"${q}" -> ${c}`,()=>{const got=top(q);assert.ok(c.endsWith('$')?got===c.slice(0,-1):got?.startsWith(c),`got ${got}`)});
+const FIXED7=[['how do i make my repo private','GitHub'],['unto my last comit','git reset --soft'],['split one commit into two','git rebase -i'],['sign my commits','git config user.signingkey'],['see who deleted a file','git log --diff-filter=D']];
+for(const [q,c] of FIXED7)test(`former gap: "${q}" -> ${c}`,()=>assert.ok(top(q)?.startsWith(c),`got ${top(q)}`));
+
+test('two-part questions get one answer per part, in the order asked',()=>{
+  const a=search('cherry pick a commit and then push it');
+  assert.deepEqual(a.map(x=>x.part),[1,2]);assert.ok(a[0].intent[1].startsWith('git cherry-pick'));assert.ok(a[1].intent[1].startsWith('git push'));
+  const b=search('pull the latest changes then merge my branch');assert.deepEqual(b.map(x=>x.intent[1].split('\n')[0]),['git pull','git merge <branch>']);
+});
+test('a question that only looks like two parts is answered as one',()=>{
+  assert.equal(search('what happens then')?.[0]?.part,undefined);
+  assert.equal(search('undo commit then undo commit')?.[0]?.part,undefined);   // both halves give the same answer
+  assert.ok(search('stash then')?.length);
 });
