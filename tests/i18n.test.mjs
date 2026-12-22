@@ -11,6 +11,10 @@ const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const html=read('index.html'),code=readdirSync(new URL('../ui',import.meta.url)).map(f=>read('ui/'+f)).join('\n')+read('lessons/progress-data.js');
 const esc=k=>k.replace(/[^\x00-\x7f]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
 
+// Lessons added after the Hindi review began. They show in English (the overlay falls back) until a native reader has
+// checked the Hindi for them. Remove an id from this list when its Hindi is added; the test insists on that.
+const ENGLISH_ONLY=new Set(['bisect','signing-commits','git-lfs']);
+
 test('interface strings: every key is real text in the page or the code, and every translation is filled in',()=>{
   for(const [k,v] of Object.entries(HI)){
     assert.ok(typeof v==='string'&&v.trim().length>0&&v!==k,`translation for "${k}" is empty or unchanged`);
@@ -46,13 +50,14 @@ test('how much is translated (kept visible, not hidden)',()=>{
 test('badges, sidebar groups and every wizard step note have Hindi text',async()=>{
   const {HI_BADGES,HI_GROUPS}=await import('../i18n/hi-content.js'),{BADGES}=await import('../lessons/progress-data.js');
   assert.deepEqual(Object.keys(HI_BADGES).sort(),BADGES.map(b=>b.id).sort());
-  for(const l of LESSONS)assert.ok(HI_GROUPS[l.group],`group ${l.group}`);
+  for(const l of LESSONS)if(!ENGLISH_ONLY.has(l.id))assert.ok(HI_GROUPS[l.group],`group ${l.group}`);
   for(const f of Object.values(FIXES))for(const [cmd,,note] of f.steps){assert.ok(HI_WIZARD.notes[note],`note: ${note}`);if(cmd.startsWith('('))assert.ok(HI_WIZARD.notes[cmd],cmd)}
 });
 test('every lesson has a Hindi title, captions and first question, with commands, flags and code unchanged',()=>{
   const code=/git [a-z][a-z-]*|(?<![\w-])--?[a-z][a-z-]*(?![\w-])|HEAD(?:@\{\d+\}|~\d+)?|\$\{\{[^}]*\}\}|\b(?:on|runs-on|env):|[\w.-]*\.(?:txt|log|env|html|patch|gitignore)\b|v1\.0/g;
   const keeps=(en,hi,where)=>{for(const c of en.match(code)||[])assert.ok(hi.includes(c),`${where}: "${c}" must stay in English`)};
   for(const l of LESSONS){
+    if(ENGLISH_ONLY.has(l.id)){assert.equal(HI_LESSONS[l.id],undefined,`${l.id} now has Hindi: remove it from ENGLISH_ONLY`);continue}
     const o=HI_LESSONS[l.id];assert.ok(o,`lesson ${l.id} has no Hindi`);
     l.steps.forEach((s,i)=>keeps(s.c,o.caps[i],`${l.id} caption ${i}`));
     keeps(l.quiz[0].q,o.q.q,`${l.id} question`);keeps(l.quiz[0].why,o.q.why,`${l.id} why`);

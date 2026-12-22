@@ -3,6 +3,8 @@
 //   spot:    click the line that contains the mistake    {type,q,lines,bad,why}
 //   predict: pick the commit graph the command produces  {type,q,preset,setup,ask,decoys,why}  (graphs come from the engine)
 export const EXTRA={
+  bisect:[{type:'order',q:'Put the steps of a bisect hunt in the right order.',steps:['git bisect start','git bisect bad','git bisect good HEAD~7','# test, then: git bisect good or git bisect bad','git bisect reset'],
+    why:'Start the hunt, name a bad and a good commit, answer good or bad for each commit Git shows you, and reset when it names the culprit.'}],
   branching:[{type:'order',q:'Put these in the right order to start a feature safely.',steps:['git switch -c feature','git add .','git commit -m "add login"','git push -u origin feature'],
     why:'Make the branch first so the commit lands on it, then stage, commit, and finally publish the branch.'}],
   'merge-vs-rebase':[{type:'predict',q:'You are on feature. What does the history look like after this command?',preset:'feature',setup:['git switch feature'],ask:'git rebase main',decoys:['git merge main','git reset --hard main'],

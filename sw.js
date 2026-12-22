@@ -24,6 +24,7 @@ const PRECACHE=[
   "lessons/challenges.js",
   "lessons/cheatsheet.js",
   "lessons/collab.js",
+  "lessons/further.js",
   "lessons/everyday.js",
   "lessons/examples.js",
   "lessons/github.js",

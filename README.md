@@ -17,7 +17,7 @@ An interactive Git and GitHub teacher that runs entirely in your browser. No ins
 
 ## What is inside
 
-### 19 animated lessons in 5 groups
+### 22 animated lessons in 6 groups
 Each lesson is a short "video-style" walkthrough: the script on the left with the active line highlighted, an animated diagram on the right, a plain-English caption, and clickable step dots. The sidebar groups fold away, and the group you are in stays open.
 
 **Level 0: start here**
@@ -49,7 +49,7 @@ Each lesson is a short "video-style" walkthrough: the script on the left with th
 18. Branch Protection
 19. Secrets in Workflows
 
-Every lesson ends with a quick check (29 quick-check questions in all). Besides multiple choice there are three richer kinds: **put the commands in order**, **spot the mistake** in a transcript, and **predict the graph**, where the options are drawn by the real Sandbox engine so the right answer is always correct. Passing a lesson ticks it off and fills the progress meter. Questions you miss go into a **review queue** (kept in your browser) that you can work through any time.
+Every lesson ends with a quick check (33 quick-check questions in all). Besides multiple choice there are three richer kinds: **put the commands in order**, **spot the mistake** in a transcript, and **predict the graph**, where the options are drawn by the real Sandbox engine so the right answer is always correct. Passing a lesson ticks it off and fills the progress meter. Questions you miss go into a **review queue** (kept in your browser) that you can work through any time.
 
 ### Learning tools
 - **"I messed up" wizard:** a button in the top bar opens a short question flow (did you commit? did you push? is the branch shared?) that ends in the safest fix. It covers 22 situations, from a bad edit to a secret pushed to GitHub. Each fix shows the exact commands with a safety badge and a plain-English note, links to the matching lesson, and opens a matching practice repo or challenge in the Sandbox. Every piece of advice is rehearsed in the Sandbox engine by the tests, so it is proven to work.
