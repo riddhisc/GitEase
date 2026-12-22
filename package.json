@@ -1,6 +1,6 @@
 {
   "name": "gitease",
-  "version": "6.0.0",
+  "version": "7.0.0",
   "description": "Interactive Git and GitHub teacher that runs in the browser. No backend, no build step, no runtime dependencies.",
   "private": true,
   "type": "module",

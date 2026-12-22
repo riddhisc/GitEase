@@ -71,6 +71,7 @@ Every lesson ends with a quick check (33 quick-check questions in all). Besides 
 ### Links, progress, offline and Hindi
 - **Deep links:** every lesson, challenge, practice repo, command, section and the wizard has its own address (for example `#stash`, `#challenge/amend-message`, `#sandbox/basic`, `#command/git-init`, `#rescue`), with Copy link buttons. Opening the site with no address continues where you left off.
 - **Progress and badges:** the progress pill opens a dialog with 10 badges and lets you download your progress as a file, load it in another browser (this replaces what is there, after you confirm) or clear it.
+- **Finder questions:** it also answers two-part questions ("cherry-pick it and then push") with one answer per part, and questions typed in simple Hindi.
 - **Finder feedback:** each answer shows the words it matched and asks "Did this help?". When nothing matches it offers three example questions and a "Report this question" button, which adds the question to a list on your device that you can copy.
 - **Offline:** after the first visit the app works without a network and can be installed. When a new version is published, a "New version ready" bar offers to reload.
 - **Hindi (beta):** choose the language in the top bar. It covers the interface, the whole "I messed up" wizard, and every lesson’s title, captions and first quiz question. Lesson subtitles and tips (except in the first lesson), the command guide, examples, challenges, later quiz questions and finder questions stay in English, as do all commands and code. The translation still needs review by a native reader.
@@ -131,7 +132,8 @@ It also works on Vercel or Netlify: import the repository and leave the build co
 
 - Everything is simulated; no real Git runs. Diagrams are simplified.
 - The Sandbox covers the commands above, plus `.gitignore` and `git rm`. It does not support `rebase -i`, `clean`, `bisect`, `config`, `clone`, or reverting and cherry-picking merge commits, and the remote is a single simulated one with no other users. Files are plain text in one flat folder.
-- Hindi is partial and in beta. The finder only understands English.
+- Hindi is partial and in beta. The Finder understands a small list of Hindi words (`finder/hindi.js`, not yet reviewed by a native reader); its answers stay in English. The three newest lessons are English only for now.
+- Signing and Git LFS in the Sandbox are simulations: there are no real keys or LFS server, and `git bisect run` is not available.
 - Progress lives in one browser; use the download and load buttons to move it.
 - The finder uses built-in rules, so an unusual wording can miss. It then suggests words to try.
 
@@ -142,7 +144,8 @@ It also works on Vercel or Netlify: import the repository and leave the build co
 3. ✅ "I messed up" rescue wizard, eight new lessons and richer quick checks
 4. ✅ Polish: finder feedback, badges, offline PWA, deep links, Hindi (beta), accessibility pass
 5. ✅ Hardening: fuzz-tested engine, wider finder coverage, Hindi for every lesson (beta)
-6. ✅ Finder depth: handles "don't delete" style questions, suggests examples when nothing matches, first-visit card (this release)
+6. ✅ Finder depth: handles "don't delete" style questions, suggests examples when nothing matches, first-visit card
+7. ✅ New lessons (bisect, signing commits, Git LFS) with Sandbox support, two-part and Hindi questions in the Finder (this release)
 
 ## Contributing
 

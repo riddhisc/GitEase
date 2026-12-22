@@ -73,6 +73,14 @@ Add or edit an intent in `finder/intents.js`: `[phrases, command, explanation, s
 
 English is the source. `i18n/hi.js` maps exact English interface strings to Hindi: wrap new interface text in `t('...')` (placeholders look like `{n}`). `i18n/hi-content.js` overlays content by id: wizard questions, fixes and step notes, lessons, badges and sidebar groups. Overlays replace text only. Commands, code, steps and checks always come from the English data, and anything untranslated shows in English. `tests/i18n.test.mjs` checks that keys exist, shapes match and git commands stay unchanged. After changing any Hindi, run `node docs/make-translation-review.mjs` to refresh `TRANSLATION_REVIEW.md` for reviewers. A change to the English wording needs the matching key updated.
 
+## Finder: Hindi words and known gaps
+
+`finder/hindi.js` maps everyday Hindi words to the English words the intents use (a typed word matches when it starts with a listed one). Add words there, never Hindi answers. `tests/finder.test.mjs` keeps real questions the finder gets wrong as skipped tests (`GAPS`): when you fix one, move it to a normal test.
+
+## Engine extras
+
+`engine/git/extras.js` holds `git config`, simulated signing, `git bisect` and `git lfs`. New commands need an entry in `TABLE` and `SUBCOMMANDS` (commands.js), a word or two in `tests/fuzz.test.mjs`, and a line in `sw.js` if you add a file.
+
 ## Routes (deep links)
 
 `lessons/routes.js` turns a `#hash` into a route (`parseRoute`) and back (`hashFor`); `ui/router.js` shows it. Lesson and challenge ids are part of public links, so do not rename them. A new kind of link needs both functions and a test in `tests/routes.test.mjs`.
