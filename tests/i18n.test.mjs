@@ -13,7 +13,7 @@ const esc=k=>k.replace(/[^\x00-\x7f]/g,c=>'\\u'+c.charCodeAt(0).toString(16).pad
 
 // Lessons added after the Hindi review began. They show in English (the overlay falls back) until a native reader has
 // checked the Hindi for them. Remove an id from this list when its Hindi is added; the test insists on that.
-const ENGLISH_ONLY=new Set(['bisect','signing-commits','git-lfs']);
+const ENGLISH_ONLY=new Set(['bisect','signing-commits','git-lfs','squash-commits','fast-forward-merge','git-clean','undo-merge']);
 
 test('interface strings: every key is real text in the page or the code, and every translation is filled in',()=>{
   for(const [k,v] of Object.entries(HI)){

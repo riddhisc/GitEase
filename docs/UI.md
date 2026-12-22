@@ -14,7 +14,7 @@ How GitEase looks and why. Every colour, size and behaviour below was read from 
 
 ```
 GitEase
-├── Learn            22 animated lessons in 6 collapsible groups, each with a quick check
+├── Learn            26 animated lessons in 6 collapsible groups, each with a quick check
 ├── Sandbox          practice repo, live graph, 14 challenges
 ├── Finder           describe a problem, get up to 3 answers
 ├── Commands         39 commands: example, if you skip it, if you do it wrong, fix
