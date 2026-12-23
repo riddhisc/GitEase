@@ -315,3 +315,26 @@ body.reel .onboard{display:none}
 /* The site name is the page's h1: same look as before, no heading margins. */
 .brand .name{margin:0;font-size:20px;font-weight:700;line-height:1.2}
 @media (max-width:420px){.brand .name{font-size:16px}}
+
+/* ---- Print: a lesson, the command guide, examples or the cheat sheet as a plain black-on-white handout ---- */
+.printonly{display:none}
+@media print{
+  @page{margin:14mm}
+  html,body{background:#fff!important;color:#000!important}
+  body{font-size:11pt}
+  .top,.nav,.skip,#onboard,.updatebar,aside,.ctl,.hint,.dots,.trysb,.vis,.cards .card:last-child,#sb-actions,dialog,.foot a,.toast{display:none!important}
+  .learn{display:block!important}
+  .panel{border:1px solid #888!important;box-shadow:none!important;background:#fff!important;border-radius:0!important}
+  .panel .bar,.panel .code{color:#000!important;background:#fff!important}.panel .body{display:block!important}
+  .code,.code *{color:#000!important;background:none!important;font-size:10pt}
+  .title{color:#000!important;text-align:left;font-size:18pt}
+  .printonly{display:block!important;margin:10pt 0}.printonly h3{font-size:12pt;margin:0 0 4pt}.printonly ol{margin:0;padding-left:18pt}.printonly li{margin:0 0 3pt}
+  .card,.cheat,details{box-shadow:none!important;background:#fff!important;border:1px solid #999!important;color:#000!important;break-inside:avoid}
+  .card *,details *{color:#000!important}
+  .cards{display:block!important}.cards .card{margin:0 0 8pt}
+  pre,code,kbd{background:#f2f2f2!important;color:#000!important;border:1px solid #bbb;white-space:pre-wrap}
+  .view[hidden]{display:none!important}
+  .view input,.view select,a[href^="#command/"],.copybtn,#md,#fm-copy{display:none!important}
+  a{color:#000!important;text-decoration:underline}
+  .foot{margin-top:12pt;font-size:9pt;color:#444!important;text-align:left}
+}

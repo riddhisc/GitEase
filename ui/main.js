@@ -16,9 +16,11 @@ import {initProfile} from './profile.js';
 import {initLang} from './i18n.js';
 import {initPwa} from './pwa.js';
 import {initOnboard} from './onboard.js';
+import {initPrint} from './print.js';
 
 initLang();
 initOnboard();
+initPrint();
 $('skip').onclick=e=>{e.preventDefault();$('main').focus()};
 renderReference();
 renderTabs();bindTabs();
