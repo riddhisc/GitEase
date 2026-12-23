@@ -42,7 +42,7 @@ svg{width:100%;flex:1;min-height:0}
 .tx.red{fill:#ff7b72;font-size:10.5px;text-anchor:middle}.tx.hs{fill:#f2e15c;text-anchor:middle;font-size:11px}
 #bx{display:none;flex:1;gap:12px;padding:16px;justify-content:center;align-items:flex-start}
 .box{flex:1;max-width:170px;text-align:center}
-.box h4{margin:0 0 8px;font:700 15px system-ui;color:#e8ecf2}
+.box h3{margin:0 0 8px;font:700 15px system-ui;color:#e8ecf2}
 .bc{border:1px solid #2b3445;border-radius:10px;min-height:150px;padding:12px;display:flex;flex-direction:column;gap:8px;justify-content:center;font:14px ui-monospace,monospace;transition:all .4s}
 .bc small{color:#8b96a8}.bc .f{text-align:left;animation:pop .4s}.bc .f i{color:#ffb454;font-style:normal;margin-right:8px}
 .bc .ok{color:#4ade80;font:600 16px system-ui}
@@ -78,7 +78,7 @@ body.reel .body{grid-template-columns:1fr;grid-template-rows:auto 280px}
 @media (prefers-reduced-motion:reduce){.el,.nd circle,.bc,.bc .f{transition:none;animation:none}}
 
 .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;align-items:center;gap:16px;padding:10px 20px;background:var(--bg);border-bottom:1px solid var(--bd);flex-wrap:wrap}
-.brand{display:flex;align-items:baseline;gap:8px}.brand b{font-size:20px}.brand small{color:var(--mut)}.logo{font-size:20px}
+.brand{display:flex;align-items:baseline;gap:8px}.brand .name{font-size:20px}.brand small{color:var(--mut)}.logo{font-size:20px}
 .nav{display:flex;gap:4px;overflow-x:auto;flex:1}
 .nav button{border:0;background:none;color:var(--mut);font:inherit;font-size:14px;padding:8px 12px;border-radius:8px;cursor:pointer;white-space:nowrap}
 .nav button[aria-current="page"]{background:var(--ac);color:#fff}
@@ -126,7 +126,7 @@ body.reel .ln{padding:0 3cqmin;gap:2cqmin}
 body.reel .vis{height:auto;min-height:0}
 body.reel .cap{font-size:2.6cqmin;min-height:0;padding:1.5cqmin 3cqmin 2.5cqmin;color:#c3ccd9}
 body.reel #bx{align-items:center;padding:3cqmin}body.reel .box{max-width:32cqmin}
-body.reel .box h4{font-size:3cqmin}body.reel .bc{font-size:2.4cqmin;min-height:0;padding:2cqmin}
+body.reel .box h3{font-size:3cqmin}body.reel .bc{font-size:2.4cqmin;min-height:0;padding:2cqmin}
 body.reel .title{font-size:3.6cqmin;font-weight:700;margin:0;padding:1cqmin 0 .6cqmin;text-align:center;color:#fff}
 body.reel .dots{display:flex;margin:0;padding:0 0 2cqmin}
 body.reel .ctl{position:fixed;bottom:0;left:0;right:0;z-index:30;padding:36px 8px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(5,7,10,.94) 45%);transition:opacity .4s}
@@ -154,7 +154,7 @@ body.reel .jb{font-size:2.2cqmin;padding:1.6cqmin 2cqmin}body.reel .pl2{max-widt
 body{background:radial-gradient(900px 420px at 88% -8%,rgba(76,110,245,.12),transparent 60%),radial-gradient(700px 380px at -6% 0,rgba(124,92,255,.10),transparent 60%),var(--bg);background-attachment:fixed;-webkit-font-smoothing:antialiased}
 .top{background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(14px) saturate(1.4)}
 .logo{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#4c6ef5,#7c5cff);font-size:18px;box-shadow:0 6px 16px -4px rgba(76,110,245,.6)}
-.brand{align-items:center}.brand b{letter-spacing:-.02em}
+.brand{align-items:center}.brand .name{letter-spacing:-.02em}
 .nav button{display:flex;align-items:center;gap:7px;border-radius:999px;transition:background .2s,color .2s,transform .2s}
 .nav button i{font-style:normal}
 .nav button[aria-current="page"]{background:linear-gradient(135deg,var(--g1),var(--g2));box-shadow:0 6px 16px -6px rgba(76,110,245,.7)}
@@ -298,12 +298,12 @@ button.prog{background:transparent;color:var(--mut);cursor:pointer;font:inherit;
 .updatebar{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:70;background:var(--card);color:var(--fg);border:2px solid var(--ac);border-radius:999px;padding:8px 8px 8px 18px;display:flex;gap:10px;align-items:center;box-shadow:0 12px 30px rgba(0,0,0,.3);max-width:calc(100vw - 16px)}
 .updatebar[hidden]{display:none}
 /* Narrow phones: tighten the top bar so it fits 360px (and narrower) without sideways scrolling. */
-@media (max-width:420px){.top{gap:6px;padding-left:10px;padding-right:10px}.brand{gap:5px;min-width:0}.brand b{font-size:17px}.prog,button.prog{padding:4px 9px;font-size:12px}.langsel{max-width:76px;padding:6px 4px}}
+@media (max-width:420px){.top{gap:6px;padding-left:10px;padding-right:10px}.brand{gap:5px;min-width:0}.brand .name{font-size:17px}.prog,button.prog{padding:4px 9px;font-size:12px}.langsel{max-width:76px;padding:6px 4px}}
 @media (max-width:350px){.logo{display:none}}
 @media (max-width:420px){.nav button{flex:1;min-width:0;padding:6px 1px;font-size:10.5px}}
 /* left:50% would limit the bar to half the screen width on phones, so size it to its content and keep it on one row. */
 .updatebar{width:max-content}.updatebar .btn{white-space:nowrap;margin:0}
-@media (max-width:420px){.logo{display:none}.brand b{font-size:16px}.top .rescue{padding:6px 8px}.prog,button.prog{padding:4px 8px;font-size:11px;flex:none}}
+@media (max-width:420px){.logo{display:none}.brand .name{font-size:16px}.top .rescue{padding:6px 8px}.prog,button.prog{padding:4px 8px;font-size:11px;flex:none}}
 @media (max-width:350px){.brand{display:none}}
 /* First-visit card */
 .onboard{margin:0 0 14px}.onboard[hidden]{display:none}.onboard h2{margin:0 0 6px;font-size:17px}.onboard ol{margin:0 0 10px;padding-left:20px;line-height:1.7}.onboard a{color:var(--ac)}
@@ -312,3 +312,6 @@ body.reel .onboard{display:none}
    Below 1480px the tagline goes; below 1340px the tabs get their own row under the header. */
 @media (min-width:861px) and (max-width:1479px){.brand small{display:none}}
 @media (min-width:861px) and (max-width:1339px){.top{flex-wrap:wrap;row-gap:6px}.nav{flex-basis:100%;order:3;min-width:0}}
+/* The site name is the page's h1: same look as before, no heading margins. */
+.brand .name{margin:0;font-size:20px;font-weight:700;line-height:1.2}
+@media (max-width:420px){.brand .name{font-size:16px}}

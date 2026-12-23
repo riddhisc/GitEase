@@ -24,7 +24,7 @@ export function makeDrawer(lay){
 const lesson=makeDrawer($('lay')),draw=lesson.draw;
 const escH=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 function boxes(b,h,e,m){const st=!h;h=h||['working tree','stash'];e=e||['clean','empty'];const f=a=>a.map(x=>`<div class="f"><i>${m||'M'}</i>${escH(x)}</div>`).join('');
- $('bx').innerHTML=`<div class="box"><h4>${h[0]}</h4><div class="bc">${b[0].length?f(b[0]):`<span class="ok">${e[0]}</span>`}</div></div><div class="box"><h4>${h[1]}</h4><div class="bc">${b[1].length?(st?'<small>stash@{0}</small>':'')+f(b[1]):`<small>${e[1]}</small>`}</div></div>`}
+ $('bx').innerHTML=`<div class="box"><h3>${h[0]}</h3><div class="bc">${b[0].length?f(b[0]):`<span class="ok">${e[0]}</span>`}</div></div><div class="box"><h3>${h[1]}</h3><div class="bc">${b[1].length?(st?'<small>stash@{0}</small>':'')+f(b[1]):`<small>${e[1]}</small>`}</div></div>`}
 function pipe(p,t){$('bx').innerHTML='<div class="pl2">'+(t?`<div class="trg">${escH(t)}</div>`:'')+p.map(j=>`<div class="jb ${j[1]}"><span class="ic">${{ok:'\u2713',bad:'\u2717',run:'\u25cf',skip:'\u2013',wait:'\u25cb'}[j[1]]}</span><b>${escH(j[0])}</b><small>${escH(j[2]||'')}</small></div>`).join('')+'</div>'}
 
 // Clear the diagram (used when a new lesson loads).
