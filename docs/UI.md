@@ -209,6 +209,10 @@ No web fonts are loaded, so the page is fast and works offline; it looks native 
 - A **Skip to content** link moves focus to the main area. The active section and lesson carry `aria-current="page"`.
 - Visible 3 px focus rings. In dialogs, `Esc` closes; the wizard focuses its first answer and works by keyboard alone.
 - `Space` plays or pauses a lesson, but on a focused button or link it presses that control.
+- The site name is the page's only `h1`; each lesson title is an `h2` and the scene boxes use `h3`. The footer text sits after `main` as the page footer.
+- Every control is at least 24 by 24 CSS pixels (the step dots get an invisible larger hit area). The progress pill is filled in at start-up, so it has a name on every page.
+- Layout: phones (860px and below) use the bottom bar; from 861 to 1339px the tabs sit on their own row under the header; the tagline shows from 1480px.
+- Printing: `@media print` hides the interface and prints the current view in black on white. A lesson prints its steps as a numbered list (`ui/print.js`).
 - Live regions for captions, quiz feedback, the terminal and toasts; an `aria-label` on each diagram; reduced-motion support; meaning never relies on colour alone.
 
 ## 12. Design decisions

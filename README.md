@@ -66,6 +66,7 @@ Every lesson ends with a quick check (37 quick-check questions in all). Besides 
 - Light and dark themes with a toggle (follows your system setting the first time).
 - Bottom tab bar on phones.
 - Keyboard: `Space` play or pause, `←` `→` step, `Esc` leaves full screen.
+- Printing: use your browser's print (Ctrl+P) on a lesson, the cheat sheet, the command guide or the examples for a clean black-on-white handout with every section open.
 - Accessible by design: WCAG AA text colours in both themes, a skip link, visible focus rings, keyboard operable, live captions for screen readers, and reduced-motion support.
 
 ### Links, progress, offline and Hindi
@@ -147,7 +148,8 @@ It also works on Vercel or Netlify: import the repository and leave the build co
 6. ✅ Finder depth: handles "don't delete" style questions, suggests examples when nothing matches, first-visit card
 7. ✅ New lessons (bisect, signing commits, Git LFS) with Sandbox support, two-part and Hindi questions in the Finder
 8. ✅ Finder gaps closed: counts ("last 3 commits"), concept answers (HEAD, merge vs rebase), refused commands ("never use reset"), force push, git mv, dropped stash
-9. ✅ More content: four lessons (squash commits, fast-forward merges, git clean, undo a merge), `git clean` in the Sandbox, four challenges and the Finder answers to match (this release)
+9. ✅ More content: four lessons (squash commits, fast-forward merges, git clean, undo a merge), `git clean` in the Sandbox, four challenges and the Finder answers to match
+10. ✅ Polish: all tabs reachable at laptop widths, printable handouts, page structure and tap-target fixes, the last finder gaps closed (this release)
 
 ## Contributing
 
