@@ -355,15 +355,7 @@ test('removing a file from the last commit does not suggest throwing the commit 
   assert.ok(top('what is origin').startsWith('# a remote is another copy'));
 });
 
-// ---- Known gaps found in Phase 8: skipped, not hidden. Remove `skip` when one is fixed. ----
-const GAPS8=[
-  ['"revert" is read as "undo", so it suggests a reset','revert the last two commits','git revert HEAD~1..HEAD'],
-  ['basic concept questions have no answer','what is staging','# staging'],
-  ['basic concept questions have no answer','what is git','# Git is'],
-  ['a count is not used for looking at history','how do i see what changed in the last 5 commits','git log -5'],
-  ['comparing with an older commit is not covered','compare my file with the one from 3 commits ago','git diff HEAD~3'],
-];
-for(const [why,q,cmd] of GAPS8)test(`known gap (${why}): "${q}"`,{skip:why},()=>assert.ok(top(q)?.startsWith(cmd),`got ${top(q)}`));
+// (The Phase 8 gaps are now normal tests: see FIXED10 at the end of this file.)
 
 // ---- Phase 9: 16 held-out phrasings for the new lessons, written before the finder was changed (14 of them failed at first) ----
 const NEW9=[
@@ -385,3 +377,43 @@ const NEW9=[
  ['turn my wip commits into one commit','git reset --soft'],
 ];
 for(const [q,c] of NEW9)test(`"${q}" -> ${c}`,()=>assert.ok(top(q)?.startsWith(c),`got ${top(q)}`));
+
+// ---- Phase 10: the last five known gaps, now normal tests ----
+const FIXED10=[
+  ['revert the last two commits','git revert HEAD~2..HEAD'],
+  ['what is staging','# staging'],
+  ['what is git','# Git is'],
+  ['how do i see what changed in the last 5 commits','git log -5'],
+  ['compare my file with the one from 3 commits ago','git diff HEAD~3'],
+];
+for(const [q,c] of FIXED10)test(`former gap: "${q}" -> ${c}`,()=>assert.ok(top(q)?.startsWith(c),`got ${top(q)}`));
+// ---- Phase 10: 16 held-out phrasings (five were the gaps themselves), written before the finder was changed: all 16 failed at first ----
+const NEW10=[
+ ['revert the last two commits','git revert HEAD~2..HEAD'],
+ ['i want to revert my last 3 commits','git revert HEAD~3..HEAD'],
+ ['what is staging','# staging'],
+ ['what is the staging area','# staging'],
+ ['whats the staging area for','# staging'],
+ ['what is git','# Git is'],
+ ['what is git and why use it','# Git is'],
+ ['i am new what does git even do','# Git is'],
+ ['how do i see what changed in the last 5 commits','git log -5'],
+ ['show me what changed in my last 3 commits','git log -3'],
+ ['what files changed in the last 2 commits','git log -2'],
+ ['compare my file with the one from 3 commits ago','git diff HEAD~3'],
+ ['how different is this file from 2 commits back','git diff HEAD~2'],
+ ['diff against the previous commit','git diff HEAD~1'],
+ ['what is a branch','# a branch'],
+ ['what is a commit','# a commit'],
+];
+for(const [q,c] of NEW10)test(`"${q}" -> ${c}`,()=>assert.ok(top(q)?.startsWith(c),`got ${top(q)}`));
+test('"what is ..." concept answers only fire when nothing else is asked',()=>{
+  for(const [q,notFirst] of [['what git command undoes a commit','# Git is'],['what branch am i on','# a branch'],['what is git stash','# Git is'],['what commit broke the build','# a commit'],['what is a commit message limit','# a commit']])
+    assert.ok(!(top(q)||'').startsWith(notFirst),`${q} -> ${top(q)}`);
+  assert.ok(top('what is a staging area').startsWith('# staging'));
+});
+test('a number in the question is used for history questions too',()=>{
+  assert.match(search('what changed in my last 4 commits')[0].intent[1],/git log -4/);
+  assert.match(search('compare with the version from 5 commits ago')[0].intent[1],/HEAD~5/);
+  assert.match(search('revert the last 7 commits')[0].intent[1],/HEAD~7\.\.HEAD/);
+});

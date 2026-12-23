@@ -6,7 +6,7 @@ import {hindiStem,HI_STOP,norm} from './hindi.js';
 const SYN={},syn=(c,l)=>l.split(' ').forEach(w=>SYN[w]=c);
 syn('repo','repos repository repositories project projects folder codebase');
 syn('delete','deleted deleting remove removed erase erased wipe wiped drop dropped');
-syn('undo','revert reverted reverse rollback cancel unto unod undu udno undoo');
+syn('undo','reverse rollback cancel unto unod undu udno undoo');
 syn('recover','restore restored retrieve regain recovered');
 syn('lost','missing vanished disappeared gone');
 syn('wrong','mistake mistakenly oops accidentally accident wrongly incorrect');
@@ -43,10 +43,10 @@ function negation(q){
 // "delete the last 3 commits": the answers say HEAD~1, so swap in the number that was asked for.
 const COUNTS={two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10};
 function withCount(q,e){
-  const m=/\b(?:last|past|latest)\s+(\d+|two|three|four|five|six|seven|eight|nine|ten)\s+commits?\b/i.exec(q);
+  const m=/\b(?:last|past|latest)\s+(\d+|two|three|four|five|six|seven|eight|nine|ten)\s+commits?\b/i.exec(q)||/\b(\d+|two|three|four|five|six|seven|eight|nine|ten)\s+commits?\s+(?:ago|back)\b/i.exec(q);
   const n=m&&(COUNTS[m[1].toLowerCase()]||+m[1]);
-  if(!n||n<2||n>50||!/HEAD~1\b/.test(e[1]))return e;
-  const c=[...e];c[1]=e[1].replace(/HEAD~1\b/g,'HEAD~'+n);c[2]=e[2].replace(/\blast commit\b/,'last '+n+' commits');return c;
+  if(!n||n<2||n>50||!/HEAD~1\b|git log -1\b/.test(e[1]))return e;
+  const c=[...e];c[1]=e[1].replace(/HEAD~1\b/g,'HEAD~'+n).replace(/git log -1\b/g,'git log -'+n);c[2]=e[2].replace(/\blast commit\b/,'last '+n+' commits');return c;
 }
 // Judged on the label and on the first command line, so an answer that previews or recovers first is still allowed.
 export const destroys=e=>e[3]==='Destructive'||/reset --hard|branch -d|push .*(--force|--delete)|git clean|git restore (?!--staged)|git rm (?!--cached)/i.test(e[1].split('\n')[0]);
@@ -74,10 +74,26 @@ function twoParts(q){
   const best=halves.slice(0,2).map(h=>(search(h,true)||[])[0]);
   return best[0]&&best[1]&&best[0].index!==best[1].index?best.map((x,i)=>({...x,part:i+1})):null;
 }
+// (Their intents carry a placeholder phrase nobody types, so only this function can reach them.)
+// Plain "what is ...?" questions about a basic idea. They only count when nothing else is asked, so that
+// "what git command undoes a commit" or "what branch am I on" still reach their real answers.
+const CONCEPTS=[
+  {need:'git',only:'what git why use explain even new mean for tell about beginner basic intro introduction do work am',first:'# Git is'},
+  {need:'branch',only:'what branch mean explain for',first:'# a branch'},
+  {need:'commit',only:'what commit mean explain for',first:'# a commit'},
+  {need:'stag',only:'what stag area mean explain for index',first:'# staging'},
+].map(c=>({...c,only:new Set(c.only.split(' '))}));
+function conceptOnly(T){
+  for(const c of CONCEPTS)if(T.includes(c.need)&&T.every(w=>c.only.has(w)||w===c.need)){
+    const i=INTENTS.findIndex(e=>e[1].startsWith(c.first));if(i>=0)return {intent:INTENTS[i],score:10,index:i,matched:[c.need]};
+  }
+  return null;
+}
 export function search(q,single){
   if(!words(q).length)return null;
   if(!single){const two=twoParts(q);if(two)return two}
   const neg=negation(q),W=words(neg.text);
+  const concept=conceptOnly(W.map(tok));if(concept)return [concept];
   const T=[...new Set([...W.map(tok),...W])];     // each word as stemmed AND as typed, so a typo that ends in "s" still matches
   const sc=INTENTS.map((e,i)=>{const m=match(T,PH[i]);return {i,score:m.score,stems:m.stems,cov:W.filter(w=>[...m.stems].some(x=>near(tok(w),x)||near(w,x))).length}})
     .filter(x=>x.score>=2&&!(neg.found&&destroys(INTENTS[x.i]))&&!neg.avoid.some(c=>MENTIONS[c].test(INTENTS[x.i][1]))).sort((a,b)=>b.score-a.score||b.cov-a.cov||a.i-b.i);
