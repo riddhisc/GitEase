@@ -17,10 +17,12 @@ import {initLang} from './i18n.js';
 import {initPwa} from './pwa.js';
 import {initOnboard} from './onboard.js';
 import {initPrint} from './print.js';
+import {refreshProgress} from './progress.js';
 
 initLang();
 initOnboard();
 initPrint();
+refreshProgress();   // the pill must have its text on every page, not only after a lesson has loaded
 $('skip').onclick=e=>{e.preventDefault();$('main').focus()};
 renderReference();
 renderTabs();bindTabs();

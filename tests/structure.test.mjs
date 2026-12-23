@@ -24,3 +24,14 @@ test('the lesson title is a heading, and the scene boxes use the next level down
   const render=readFileSync(new URL('../engine/render.js',import.meta.url),'utf8');
   assert.ok(render.includes('<h3>')&&!render.includes('<h4>'));
 });
+
+test('the progress pill is filled in at start-up, not only when a lesson loads (deep links to #finder had an empty button)',()=>{
+  const main=readFileSync(new URL('../ui/main.js',import.meta.url),'utf8');
+  assert.match(main,/\nrefreshProgress\(\);/);assert.ok(main.indexOf('initPrint();')<main.indexOf('refreshProgress();'));
+});
+test('tap targets and reduced motion rules are present',()=>{
+  const css=readFileSync(new URL('../styles.css',import.meta.url),'utf8');
+  assert.match(css,/\.dots button::after\{content:"";position:absolute;left:0;right:0;top:-9px;bottom:-9px\}/);
+  assert.match(css,/\.permalink\{padding:5px 0;min-height:24px/);assert.match(css,/#sb-in\{min-height:24px/);
+  assert.match(css,/prefers-reduced-motion:reduce\)\{\.jb\.run\{animation:none\}\}/);
+});
