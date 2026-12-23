@@ -9,9 +9,14 @@ An interactive Git and GitHub teacher that runs entirely in your browser. No ins
 
 ![A GitEase lesson playing: Merge vs Rebase](assets/demo.gif)
 
-![GitEase lesson player in light theme](docs/screenshots/learn-light.png)
-
-![The Sandbox: a terminal and a live commit graph](docs/screenshots/sandbox.png)
+<table>
+<tr><td><img src="docs/screenshots/learn-light.png" alt="A lesson in the light theme: Merge vs Rebase"><br><sub>Lessons: script, animated diagram, caption</sub></td>
+<td><img src="docs/screenshots/learn-dark.png" alt="The same lesson in the dark theme"><br><sub>Dark theme</sub></td></tr>
+<tr><td><img src="docs/screenshots/sandbox.png" alt="The Sandbox: a terminal, a live commit graph and a challenge that has just been solved"><br><sub>Sandbox: a terminal, a live commit graph and checked challenges</sub></td>
+<td><img src="docs/screenshots/finder.png" alt="The Finder answering: I forgot to add a file to my last commit"><br><sub>Finder: describe a problem in your own words</sub></td></tr>
+<tr><td><img src="docs/screenshots/rescue.png" alt="The I messed up wizard offering a fix with a safety badge"><br><sub>"I messed up" wizard, with a safety badge on every fix</sub></td>
+<td><img src="docs/screenshots/phone.png" alt="A lesson on a phone" width="45%"> <img src="docs/screenshots/hindi.png" alt="The same kind of lesson in Hindi, on a phone" width="45%"><br><sub>Phone layout, and Hindi (beta)</sub></td></tr>
+</table>
 
 **UI documentation:** [docs/UI.md](docs/UI.md) covers the lo-fi wireframes, hi-fi screens, colour palette, typography, components and accessibility.
 
