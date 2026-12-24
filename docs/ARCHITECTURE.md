@@ -29,6 +29,7 @@ Content lives in data files. Logic that decides things (matching a question, run
 | `i18n/` | Hindi (beta) strings and content overlays |
 | `sw.js`, `manifest.webmanifest` | Offline support and installability |
 | `tests/` | The Node test suites |
+| `e2e/` | `e2e/smoke.py`: browser smoke tests (Python and Playwright), run in CI as a separate job |
 | `docs/` | UI notes (`UI.md`), this file, wireframes, screenshots, and the translation review generator |
 
 ## How the pieces work
@@ -56,4 +57,4 @@ Content lives in data files. Logic that decides things (matching a question, run
 
 ## Tests and delivery
 
-`node --test` runs every suite in `tests/` with no install step. They cover the engine (including the fuzz test), every lesson and challenge, the finder (hundreds of real phrasings), Hindi coverage, colour contrast, page structure, layout rules, the offline file list, documentation links and the CI file. A size budget (`tests/performance.test.mjs`) keeps the first load light. `.github/workflows/ci.yml` runs them on every push and pull request, and on `master` it publishes the site to GitHub Pages only if they pass.
+`node --test` runs every suite in `tests/` with no install step. They cover the engine (including the fuzz test), every lesson and challenge, the finder (hundreds of real phrasings), Hindi coverage, colour contrast, page structure, layout rules, the offline file list, documentation links and the CI file. A size budget (`tests/performance.test.mjs`) keeps the first load light. Real-browser checks (`e2e/smoke.py`) cover what Node cannot see: layout, focus, offline use, and every challenge solved through the real terminal. `.github/workflows/ci.yml` runs them on every push and pull request, and on `master` it publishes the site to GitHub Pages only if they pass.

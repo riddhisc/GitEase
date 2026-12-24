@@ -11,3 +11,10 @@ test('tests and deploy queue separately; a deploy is never cancelled',()=>{
   assert.match(testJob,/concurrency:\n\s+group: test-\$\{\{ github\.event_name \}\}-\$\{\{ github\.ref \}\}/);
   assert.match(deploy,/concurrency:\n\s+group: pages\n\s+cancel-in-progress: false/);
 });
+
+test('the browser job installs a pinned Playwright, runs the smoke test, and e2e/ is not published',()=>{
+  const browser=jobs.split('\n  browser:\n')[1].split('\n  deploy:\n')[0];
+  assert.match(browser,/playwright==\d+\.\d+\.\d+/);assert.match(browser,/python e2e\/smoke\.py/);
+  assert.match(browser,/concurrency:\n\s+group: browser-/);
+  assert.match(deploy,/--exclude='e2e'/);
+});

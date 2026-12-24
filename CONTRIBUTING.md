@@ -69,6 +69,19 @@ Lessons are numbered automatically from their position. Add the lesson to a file
 
 Add or edit an intent in `finder/intents.js`: `[phrases, command, explanation, safety, if you do it wrong]`. Then add the real sentence a learner would type to `tests/finder.test.mjs`. If a phrasing misses, add the test first, watch it fail, then fix the phrases.
 
+## Browser tests
+
+`node --test` cannot see layout, focus or real clicks, so `e2e/smoke.py` drives a real Chromium. It needs Python 3 and Playwright (test tooling only, nothing the site uses):
+
+```
+pip install playwright
+python -m playwright install chromium
+python e2e/smoke.py              # all checks, about a minute
+python e2e/smoke.py --only tabs  # just the checks whose name contains "tabs"
+```
+
+It starts its own web server and reads lessons and challenges from the app's own data, so it does not go stale when content is added. Every check exists because a real bug once got past the Node tests (hidden tabs, an empty progress button, tiny tap targets, a challenge whose solution no longer worked). CI runs it as a separate `browser` job; it does not block the deploy yet.
+
 ## Hindi (and other overlays)
 
 English is the source. `i18n/hi.js` maps exact English interface strings to Hindi: wrap new interface text in `t('...')` (placeholders look like `{n}`). `i18n/hi-content.js` overlays content by id: wizard questions, fixes and step notes, lessons, badges and sidebar groups. Overlays replace text only. Commands, code, steps and checks always come from the English data, and anything untranslated shows in English. `tests/i18n.test.mjs` checks that keys exist, shapes match and git commands stay unchanged. After changing any Hindi, run `node docs/make-translation-review.mjs` to refresh `TRANSLATION_REVIEW.md` for reviewers. A change to the English wording needs the matching key updated.

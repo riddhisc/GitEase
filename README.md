@@ -72,6 +72,7 @@ Every lesson ends with a quick check (37 quick-check questions in all). Besides 
 - Bottom tab bar on phones.
 - Keyboard: `Space` play or pause, `←` `→` step, `Esc` leaves full screen.
 - Printing: use your browser's print (Ctrl+P) on a lesson, the cheat sheet, the command guide or the examples for a clean black-on-white handout with every section open.
+- Tested twice: hundreds of Node tests (`node --test`, nothing to install) and a real-browser smoke test (`python e2e/smoke.py`, see CONTRIBUTING) that plays every lesson, solves every challenge in the terminal and checks layout, focus, offline and print.
 - Light and quick: no framework and no dependencies. A first visit fetches 63 files, 590 KB (307 KB compressed, of which about 230 KB are the two app-install icons). On a laptop the first lesson appears in about 0.4 seconds, and in about 1 second with the processor slowed 4 times (measured locally). Everything works offline after that. `tests/performance.test.mjs` keeps a size budget.
 - Accessible by design: WCAG AA text colours in both themes, a skip link, visible focus rings, keyboard operable, live captions for screen readers, and reduced-motion support.
 
