@@ -157,7 +157,8 @@ It also works on Vercel or Netlify: import the repository and leave the build co
 8. ✅ Finder gaps closed: counts ("last 3 commits"), concept answers (HEAD, merge vs rebase), refused commands ("never use reset"), force push, git mv, dropped stash
 9. ✅ More content: four lessons (squash commits, fast-forward merges, git clean, undo a merge), `git clean` in the Sandbox, four challenges and the Finder answers to match
 10. ✅ Polish: all tabs reachable at laptop widths, printable handouts, page structure and tap-target fixes, the last finder gaps closed
-11. ✅ Showcase: current screenshots, demo and social image, wireframes and palette, an architecture guide, docs links and a size budget under test (this release)
+11. ✅ Showcase: current screenshots, demo and social image, wireframes and palette, an architecture guide, docs links and a size budget under test
+12. ✅ Browser tests: a Python and Playwright smoke test that plays every lesson, solves every challenge in the real terminal and checks layout, focus, offline and print, run in CI as its own job (this release)
 
 ## Contributing
 
